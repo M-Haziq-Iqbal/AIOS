@@ -30,7 +30,7 @@
   --card-grow: 1.05;
   --badge-inset: 0.75rem;
   --poster-basis: 12rem;
-  --wide-card-basis: 24rem;
+  --wide-card-basis: 28rem;
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
   --hero-card-scale: 1.4;       /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
