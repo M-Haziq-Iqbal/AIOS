@@ -2,6 +2,23 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.3.0
+
+Tested against AIOStreams stable v0.30.0.
+
+### Added
+
+- **Netflix-style hover popup.** The popup that opens over a card when the pointer rests on it now has the picture on top with the logo at its bottom left, and a dark panel below with scores, year, length, a boxed age rating, genres, a two-line description and an inset resume bar. The panel grows a little on cards that have a resume bar, so the bar never touches the text. New tunables: `--preview-panel` (panel colour), `--preview-panel-height` and `--preview-bar-room`. Popups opened by keyboard focus are unchanged.
+
+### Changed
+
+- **Wide cards on Home** (continue watching and similar rows) are bigger: `--wide-card-basis` goes from `24rem` to `28rem`, so their slide-out preview is closer in size to a poster's. The space reserved under the hero follows automatically.
+- **Top bar current tab** is now a soft translucent pill with white text instead of a solid white pill with black text, closer to the official Netflix look. Adjust it with the new `--tab-active-bg` tunable.
+
+### Fixed
+
+- Card glow no longer drops to a faint glow when the pointer rests on a poster and it opens into a preview or slide-out card. It now keeps the full glow, matching keyboard focus.
+
 ## 1.2.0
 
 Tested against AIOStreams nightly 2026.12.05.
