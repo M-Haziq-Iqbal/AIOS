@@ -122,13 +122,11 @@
 }
 
 
-/* Netflix-style resume bar: thin, red fill on a translucent track */
+/* Netflix-style resume bar: thin, on a translucent track.
+   The fill follows the Accent setting (Settings -> Theme): set it to #e50914 for Netflix red. */
 [data-ui='progress-bar'] {
   height: 0.1875rem;
   background: rgb(255 255 255 / 0.3);
-}
-[data-ui='progress-bar-fill'] {
-  background: #e50914 !important;
 }
 
 
