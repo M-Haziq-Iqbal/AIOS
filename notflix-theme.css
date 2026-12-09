@@ -50,7 +50,8 @@
   --open-next-gap: 1.25rem;       /* Home: gap between an opened card's description and the next row's title */
   --open-logo-lift: 1.25rem;      /* How far the title logo sits higher on an opened poster */
   --preview-panel: #181818;       /* Hover popup: colour of the info panel under the picture (Netflix's is about this) */
-  --preview-panel-height: 6rem;   /* Hover popup: height of that panel; room for one line of facts, one of genres (or an episode line) and the resume bar */
+  --preview-panel-height: 7.5rem; /* Hover popup: height of that panel: room for the facts, the genres (or an episode line) and a two-line description */
+  --preview-bar-room: 0.75rem;    /* Hover popup: extra panel height added on cards that have a resume bar, so the bar never touches the text above it */
   --tab-active-bg: rgb(255 255 255 / 0.2); /* Top bar: background of the current tab's pill; raise the last number for whiter, lower for subtler */
   --row-bleed-start: 0.5625rem;   /* Padding left of the first card. The clip edge lands this + 6px left of the card, just inside the card gap, so a scrolled-past poster never shows beside the sidebar */
 }
@@ -327,11 +328,18 @@ html.dark {
    Only the pointer popup is restyled: one opened by keyboard focus has an inline height and is left as the app draws it.
    Not possible with CSS: Netflix's play / add / like buttons, which the app's popup doesn't have. */
 
-/* Popup: panel colour fills the room under the picture; shifted up by half of it so the whole popup, not just its picture, is centred on the card */
+/* Popup: panel colour fills the room under the picture; shifted up by half of it so the whole popup, not just its picture, is centred on the card.
+   --preview-h is this popup's panel height: the tunable, plus room for the resume bar when it has one. */
 [data-ui='card-preview']:not([style*='height']) {
-  padding-bottom: var(--preview-panel-height);
+  --preview-h: var(--preview-panel-height);
+}
+[data-ui='card-preview']:not([style*='height']):has([data-ui='progress-bar']) {
+  --preview-h: calc(var(--preview-panel-height) + var(--preview-bar-room));
+}
+[data-ui='card-preview']:not([style*='height']) {
+  padding-bottom: var(--preview-h);
   background: var(--preview-panel);
-  translate: 0 calc(var(--preview-panel-height) / -2);
+  translate: 0 calc(var(--preview-h) / -2);
 }
 
 /* The layer over the picture becomes the panel, hung under it. It keeps its opacity when a trailer plays (the app fades it after a moment) */
@@ -340,7 +348,7 @@ html.dark {
   top: 100%;
   left: 0;
   right: 0;
-  height: var(--preview-panel-height);
+  height: var(--preview-h);
   padding: 0.5rem 1rem 0;
   opacity: 1;
 }
@@ -415,12 +423,13 @@ html.dark {
   color: #fff;
 }
 
-/* Netflix's popup has no description: hidden. Delete this rule to bring it back (it would need a taller --preview-panel-height). */
+/* Short description, cut to two lines (change both numbers to 1 for one line, and take 1rem off --preview-panel-height).
+   To hide it like Netflix's popup, use display: none here and lower --preview-panel-height to about 5rem. */
 [data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-overview'] {
   font-size: 0.8125rem;
   color: rgb(255 255 255 / 0.7);
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* Resume bar: a thin rounded line inset in the panel, like Netflix's */
