@@ -417,7 +417,10 @@ html.dark {
 
 /* Netflix's popup has no description: hidden. Delete this rule to bring it back (it would need a taller --preview-panel-height). */
 [data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-overview'] {
-  display: none;
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.7);
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
 /* Resume bar: a thin rounded line inset in the panel, like Netflix's */
