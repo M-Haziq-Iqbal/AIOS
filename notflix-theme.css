@@ -7,13 +7,14 @@
      2. Cards                posters and wide cards, hover, neighbours, resume bar
      3. Focus and card glow  focus ring, glow, hover glare
      4. Rows and open cards  slid-out cards and their description panel
-     5. Item page            title page layout and action buttons
-     6. Player
-     7. Live TV, Favourites, Discover, Dropdowns
-     8. Home (desktop)       bigger rows, hero card, hero text and buttons
-     9. Top bar              Netflix-style tabs
-    10. Versions
-    11. Optional             commented-out extras
+     5. Hover popup          Netflix-style popup: picture on top, dark info panel below
+     6. Item page            title page layout and action buttons
+     7. Player
+     8. Live TV, Favourites, Discover, Dropdowns
+     9. Home (desktop)       bigger rows, hero card, hero text and buttons
+    10. Top bar              Netflix-style tabs
+    11. Versions
+    12. Optional             commented-out extras
 
    Notes
      - :has() cannot be nested inside :has(): the whole rule is dropped.
@@ -48,6 +49,9 @@
   --open-gap-right: 0.5rem;       /* Extra room right of a slid-out card */
   --open-next-gap: 1.25rem;       /* Home: gap between an opened card's description and the next row's title */
   --open-logo-lift: 1.25rem;      /* How far the title logo sits higher on an opened poster */
+  --preview-panel: #181818;       /* Hover popup: colour of the info panel under the picture (Netflix's is about this) */
+  --preview-panel-height: 6rem;   /* Hover popup: height of that panel; room for one line of facts, one of genres (or an episode line) and the resume bar */
+  --tab-active-bg: rgb(255 255 255 / 0.2); /* Top bar: background of the current tab's pill; raise the last number for whiter, lower for subtler */
   --row-bleed-start: 0.5625rem;   /* Padding left of the first card. The clip edge lands this + 6px left of the card, just inside the card gap, so a scrolled-past poster never shows beside the sidebar */
 }
 
@@ -184,6 +188,22 @@ html.dark {
   }
 }
 
+/* Keep the full glow once the pointer rests on a row item. The app then swaps the poster for a preview or slide-out card,
+   so the poster itself is no longer :hover and the rules above stop matching (keyboard focus never moves, so it kept working).
+   The glow is still held back while a card is opening (the [data-opening] rule in "Rows and open cards"). */
+@media (hover: hover) {
+  [data-ui='media-row-item']:hover [data-focus-frame],
+  [data-ui='media-row-item'][data-open] [data-focus-frame] {
+    outline: 1px solid var(--card-glow-line);
+    outline-offset: 0;
+    box-shadow: var(--card-glow);
+  }
+  [data-ui='card-preview'] {
+    outline: 1px solid var(--card-glow-line);
+    box-shadow: var(--card-glow);
+  }
+}
+
 /* TV mode: a thicker outline for remote-control focus */
 [data-tv] [data-ui='poster-card'][data-focus='own']:focus-visible [data-focus-frame],
 [data-tv] [data-ui='wide-card'] [data-focus='own']:focus-visible [data-focus-frame] {
@@ -295,6 +315,117 @@ html.dark {
 /* During a trailer the shade would darken the video: drop it, the panel has its own text shadow */
 [data-ui='media-row-item'][data-trailer] [data-ui='open-card'] div:has(> div > [data-ui^='card-preview-']) > div:first-child {
   opacity: 0;
+}
+
+
+/* ── Hover popup ──────────────────────────────────────────────────────── */
+
+/* The popup that grows over a card once the pointer rests on it (Settings -> Browsing -> Posters and grids), laid out like Netflix's:
+   the picture on top with the logo at its bottom left, and a dark panel under it with the facts, genres and resume bar.
+   The app builds it as: popup > picture box > [artwork, layer > [shade, text, resume bar]].
+   A trailer is sized to the picture box, so the panel is room added under it (padding on the popup), not a part of it.
+   Only the pointer popup is restyled: one opened by keyboard focus has an inline height and is left as the app draws it.
+   Not possible with CSS: Netflix's play / add / like buttons, which the app's popup doesn't have. */
+
+/* Popup: panel colour fills the room under the picture; shifted up by half of it so the whole popup, not just its picture, is centred on the card */
+[data-ui='card-preview']:not([style*='height']) {
+  padding-bottom: var(--preview-panel-height);
+  background: var(--preview-panel);
+  translate: 0 calc(var(--preview-panel-height) / -2);
+}
+
+/* The layer over the picture becomes the panel, hung under it. It keeps its opacity when a trailer plays (the app fades it after a moment) */
+[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) {
+  inset: auto;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--preview-panel-height);
+  padding: 0.5rem 1rem 0;
+  opacity: 1;
+}
+/* The text block flows inside the panel; the logo and title lift out of it onto the picture */
+[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) > div:nth-child(2) {
+  position: static;
+  padding: 0;
+}
+
+/* Shade: a soft darkening at the bottom of the picture only, so the logo reads; the panel itself is flat */
+[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) > div:first-child {
+  inset: auto 0 100% 0;
+  height: 6rem;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent);
+}
+
+/* Logo (or the title when there is none) at the bottom left of the picture */
+[data-ui='card-preview']:not([style*='height']) :is([data-ui='card-preview-logo'], [data-ui='card-preview-title']) {
+  position: absolute;
+  inset-inline-start: 1rem;
+  bottom: calc(100% + 1rem);
+  max-width: 55%;
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-logo'] {
+  max-height: 4.5rem;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-title'] {
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
+}
+
+/* Facts on one line: scores first, then year and length, the age rating last in a box (Netflix's "16+" tag).
+   The dots between them are dropped; spacing does that job. */
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] {
+  flex-wrap: nowrap;
+  gap: 0 0.875rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.75);
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-ui='meta-separator'] {
+  display: none;
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-name='score'] {
+  order: -1;
+  color: #fff;
+  font-weight: 700;
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-name='rating'] {
+  padding: 0 0.375rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #fff;
+}
+
+/* Episode line and genres */
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-episode'] {
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.75);
+}
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-genres'] {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* Netflix's popup has no description: hidden. Delete this rule to bring it back (it would need a taller --preview-panel-height). */
+[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-overview'] {
+  display: none;
+}
+
+/* Resume bar: a thin rounded line inset in the panel, like Netflix's */
+[data-ui='card-preview']:not([style*='height']) [data-ui='progress-bar'] {
+  inset-inline: 1rem;
+  bottom: 0.875rem;
+  border-radius: 9999px;
+  overflow: hidden;
 }
 
 
@@ -831,7 +962,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
 /* Netflix-style tabs. Only when the app's "show tab names" setting is on (the label span is then no longer .hidden).
-   Text tabs, the current one a white pill with black text. Search stays an icon and moves first.
+   Text tabs, the current one a translucent pill with white text (--tab-active-bg). Search stays an icon and moves first.
    Settings and Account keep their icons. */
 [data-ui='top-tabs-pages'] [data-ui='nav-item']:has(> span:last-child:not(.hidden)) {
   height: 2.75rem;
@@ -856,8 +987,8 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   padding-inline: 0.875rem;
 }
 [data-ui='top-tabs-pages'] [aria-current='page']:has(> span:last-child:not(.hidden)) {
-  background: #fff !important;
-  color: #000 !important;
+  background: var(--tab-active-bg) !important;
+  color: #fff !important;
 }
 
 
