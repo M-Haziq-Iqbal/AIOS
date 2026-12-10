@@ -985,9 +985,12 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-backdrops'] {
-    transition: opacity 0.7s, transform 8s cubic-bezier(0.2, 0.6, 0.3, 1);
+    /* Leaving: a calm settle back */
+    transition: opacity 0.7s, transform 1.6s ease-in-out;
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) [data-ui='hero-backdrops'] {
+    /* Entering: a short pause, then a long, even drift (no fast start) */
+    transition: opacity 0.7s, transform 12s linear 0.25s;
     transform: scale(var(--hero-zoom));
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
