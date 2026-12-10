@@ -2,9 +2,18 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.3.1
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Fixed
+
+- **Bigger gap under Continue watching.** A wide card's caption is hidden while the card is open but still took room, which the panel reserve then added to, so wide rows left about 50px more space under the description than poster rows. The caption box now collapses while the row is focused, so every row leaves the same gap.
+- **Bigger gap beside a slid-out card.** The neighbours of an open card were still nudged aside, on top of the card's own margin. They are no longer nudged, and the open card's margins are retuned (`--open-scale-room` `0.6rem` to `0.75rem`, `--open-gap-left` and `--open-gap-right` `0.5rem` to `0`), so the gap matches the normal one. Raise `--open-gap-left` / `--open-gap-right` for extra room for the glow.
+
 ## 1.3.0
 
-Tested against AIOStreams stable v0.30.0.
+Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 

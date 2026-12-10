@@ -44,9 +44,9 @@
   --discover-count-width: 2rem;
   --open-panel-height: 7.25rem;   /* Room reserved under an opened card for its description panel */
   --open-panel-offset: 0.5rem;    /* Gap between an opened poster and its description, so the glow shows */
-  --open-scale-room: 0.6rem;      /* Room each side of a slid-out card for its hover enlargement (about (card-grow - 1) / 2 of its width) */
-  --open-gap-left: 0.5rem;        /* Extra room left of a slid-out card, so its glow isn't squeezed against the previous poster */
-  --open-gap-right: 0.5rem;       /* Extra room right of a slid-out card */
+  --open-scale-room: 0.75rem;     /* Room each side of a slid-out card for its hover enlargement: (card-grow - 1) / 2 of its width, about 12px at the current sizes */
+  --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
+  --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
   --open-next-gap: 1.25rem;       /* Home: gap between an opened card's description and the next row's title */
   --open-logo-lift: 1.25rem;      /* How far the title logo sits higher on an opened poster */
   --preview-panel: #181818;       /* Hover popup: colour of the info panel under the picture (Netflix's is about this) */
@@ -97,16 +97,17 @@
   }
 
   /* Neighbours step aside by half of the growth when a card enlarges on hover or keyboard focus.
+     Not for the neighbours of a slid-out card: its own margin (--open-scale-room) already makes that room, so both together would widen the gap.
      (:focus-visible is not a :has(), so it is allowed inside :has() here.) */
   [data-ui='media-row-item'] {
     transition: translate 180ms ease;
   }
-  [data-ui='media-row-item']:hover + [data-ui='media-row-item'],
-  [data-ui='media-row-item']:has([data-focus='own']:focus-visible) + [data-ui='media-row-item'] {
+  [data-ui='media-row-item']:not([data-open]):hover + [data-ui='media-row-item'],
+  [data-ui='media-row-item']:not([data-open]):has([data-focus='own']:focus-visible) + [data-ui='media-row-item'] {
     --s: 1;
   }
-  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:hover),
-  [data-ui='media-row-item']:has(+ [data-ui='media-row-item'] [data-focus='own']:focus-visible) {
+  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]):hover),
+  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]) [data-focus='own']:focus-visible) {
     --s: -1;
   }
   [data-ui='media-row-item']:not([data-open]) {
@@ -236,6 +237,16 @@ html.dark {
 [data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content) {
   margin-bottom: -3rem !important;
   padding-bottom: calc(var(--open-panel-height) + var(--open-panel-offset) + 3rem) !important; /* panel + room for the shadow */
+}
+
+/* The caption under a card (a wide card's title and subtitle, a poster's lines when those are on) is hidden while the card is open, but still takes room,
+   and the reserve above would add the panel's height on top of it: rows with captions then leave a bigger gap than rows without. So, under the same
+   condition as the reserve (no shift when the card opens), the caption box is collapsed to no height. Its text still shows until the card opens,
+   since it simply overflows the empty box. */
+[data-page='home']:has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']),
+[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']) {
+  height: 0;
+  margin-top: 0;
 }
 
 [data-ui='media-row']:has([data-open]) {
