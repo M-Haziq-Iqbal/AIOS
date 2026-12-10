@@ -1146,9 +1146,9 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 
 /* ── Top bar (TV) ─────────────────────────────────────────────────────── */
 
-/* Netflix's TV layout: the profile (with its drop-down arrow) on the left, the logo on the right, and the settings cog first in the row
+/* Netflix's TV layout: the profile (with its drop-down arrow) on the left, the logo on the right, and the settings cog last in the row
    of tabs. The bar is a three column grid (start, tabs, end); here the end group and the account group are dissolved (display: contents)
-   so the profile and the cog become grid items of their own, in a four column grid: profile | cog | tabs | logo. The cog and the tabs
+   so the profile and the cog become grid items of their own, in a four column grid: profile | tabs | cog | logo. The tabs and the cog
    sit in the two middle columns, so they stay centred together. */
 @media (min-width: 1024px) {
   html[data-tv] [data-ui='top-tabs'] .grid {
@@ -1167,13 +1167,13 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     min-width: 7rem;
   }
   html[data-tv] [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
   }
   html[data-tv] [data-ui='top-tabs-actions'] [data-name='settings'] {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
-    margin-inline-end: -1.25rem; /* the grid gap is wider than the gap between tabs */
+    margin-inline-start: -1.25rem; /* the grid gap is wider than the gap between tabs */
   }
   /* The profile: a little smaller, square-cornered, with room for its picture and the drop-down arrow beside it */
   html[data-tv] [data-ui='top-tabs-actions'] [data-name='account'] {
@@ -1200,6 +1200,18 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     border: 0.3125rem solid transparent;
     border-top-color: rgb(255 255 255 / 0.7);
     border-bottom-width: 0;
+  }
+
+  /* Where the remote is: a solid white pill with dark text, so it can't be mistaken for the page you are on (the soft pill) */
+  html[data-tv][data-tv] [data-ui='top-tabs'] [data-ui='nav-item']:focus-visible {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+  html[data-tv][data-tv] [data-ui='top-tabs'] [data-ui='nav-item'][data-name='account']:focus-visible {
+    background: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 2px #fff !important;
   }
 }
 
