@@ -1125,6 +1125,10 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     margin-top: 1.5rem !important;
   }
 
+  /* A narrower description column, like Netflix's TV home */
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+    max-width: 32rem;
+  }
   /* Focus on the hero (the remote's focus). Kept cheap for a TV: a plain white ring, no lift, no fade and no animated height,
      only the description opening from 3 to 4 lines. */
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
@@ -1143,7 +1147,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 /* ── Top bar (TV) ─────────────────────────────────────────────────────── */
 
 /* Netflix's TV layout: the profile (with its drop-down arrow) on the left, the logo on the right. The bar is a three column grid
-   (start, tabs, end), so the logo and the account group swap columns; the tabs stay centred. The settings cog sits next to the profile. */
+   (start, tabs, end), so the logo and the account group swap columns; the tabs stay centred. The settings cog sits left of the logo. */
 @media (min-width: 1024px) {
   html[data-tv] [data-ui='top-tabs'] .grid > :first-child {
     grid-column: 3;
@@ -1159,9 +1163,17 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     grid-row: 1;
     justify-self: start;
   }
-  /* Profile first, then the cog */
-  html[data-tv] [data-ui='top-tabs-actions'] {
-    flex-direction: row-reverse;
+  /* The cog moves over to the logo, to its left (placed against the bar's right edge: the bar's side padding, the logo and a gap) */
+  html[data-tv] [data-ui='top-tabs-actions'] [data-name='settings'] {
+    position: absolute;
+    inset-inline-end: 5.5rem;
+  }
+  /* A square-cornered profile picture, like Netflix's */
+  html[data-tv] [data-ui='top-tabs-actions'] [data-name='account'] {
+    border-radius: 0.5rem;
+  }
+  html[data-tv] [data-ui='top-tabs-actions'] [data-name='account'] [class*='rounded-full'] {
+    border-radius: 0.375rem !important;
   }
   /* Drop-down arrow beside the profile picture */
   html[data-tv] [data-ui='top-tabs-actions'] [data-name='account'] {
