@@ -36,7 +36,6 @@
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home (desktop): hairline around the hero card so it stands out from the page background; transparent to remove */
   --hero-lift: 1.01;            /* Home (desktop): how much the hero card grows on hover or focus (1 = no lift) */
-  --hero-zoom: 1.04;            /* Home (desktop): how far the hero picture zooms in on hover or focus (1 = no zoom) */
   --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
   --row-peek: calc(5.5rem + max((var(--wide-card-basis) - 1rem) * 0.5625 + 3.2rem, (var(--poster-basis) - 1rem) * 1.5)); /* Space reserved under the hero so the first row (title + cards) stays fully on screen; follows the card sizes above */
   --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
@@ -974,7 +973,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     margin-top: 1.5rem !important;
   }
 
-  /* Hero hover / focus: the card lights up like the posters and lifts a little, the picture drifts in slowly,
+  /* Hero hover / focus: the card lights up like the posters and lifts a little,
      and the description opens from 2 to 4 lines. The text is anchored at the bottom, so it grows upward and
      nothing around the card moves. Rotating hero only. */
   [data-page='home'] [data-ui='hero']:not([data-follow]) {
@@ -983,15 +982,6 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) {
     scale: var(--hero-lift);
     box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
-  }
-  [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-backdrops'] {
-    /* Leaving: a calm settle back */
-    transition: opacity 0.7s, transform 1.6s ease-in-out;
-  }
-  [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) [data-ui='hero-backdrops'] {
-    /* Entering: a short pause, then a long, even drift (no fast start) */
-    transition: opacity 0.7s, transform 12s linear 0.25s;
-    transform: scale(var(--hero-zoom));
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
     -webkit-line-clamp: 2;
@@ -1004,9 +994,6 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   @media (prefers-reduced-motion: reduce) {
     [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) {
       scale: 1;
-    }
-    [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) [data-ui='hero-backdrops'] {
-      transform: none;
     }
   }
 }
