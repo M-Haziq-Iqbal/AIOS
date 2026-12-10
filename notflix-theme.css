@@ -536,49 +536,9 @@ html.dark {
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
 }
 
-
-/* Title page: move the Details block (studios, first aired, country) from the bottom to a compact line under the header */
-[data-ui='item-body'] {
-  display: flex;
-  flex-direction: column;
-}
-[data-ui='item-header'] {
-  order: -2;
-}
-[data-ui='section'][data-name='details'] {
-  order: -1;
-  margin-top: 1.25rem !important;
-}
-[data-ui='section'][data-name='details'] > :first-child {
+/* TV: a TV is the device you play on, so "Play on another device" is hidden from the title page buttons */
+html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   display: none;
-}
-dl[data-ui='item-details'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  max-width: 48rem;
-  margin-top: 0 !important;
-}
-[data-ui='item-detail'] {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
-  max-width: 100%;
-}
-/* Studios get their own line; long values are cut to one line with an ellipsis */
-[data-ui='item-detail'][data-name='studios'] {
-  flex: 0 0 100%;
-}
-[data-ui='item-detail'] dt {
-  flex: none;
-}
-[data-ui='item-detail'] dd {
-  margin-top: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 
