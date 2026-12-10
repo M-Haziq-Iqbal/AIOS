@@ -11,7 +11,7 @@
      6. Item page            title page layout and action buttons
      7. Player
      8. Favourites, Discover, Dropdowns
-     9. Home (desktop)       bigger rows, hero card, hero text and buttons
+     9. Home (desktop, TV)   bigger rows, hero card, hero text and buttons (TV: hero only)
     10. Top bar              Netflix-style tabs
     11. Versions
     12. Optional             commented-out extras
@@ -207,10 +207,19 @@ html.dark {
   }
 }
 
-/* TV mode: a thicker outline for remote-control focus */
+/* TV mode: a plain white outline for remote-control focus. No blurred glow and no fade: a TV's graphics chip redraws a big
+   blur on every frame, which is what makes moving between cards laggy there. */
 [data-tv] [data-ui='poster-card'][data-focus='own']:focus-visible [data-focus-frame],
 [data-tv] [data-ui='wide-card'] [data-focus='own']:focus-visible [data-focus-frame] {
-  outline-width: 2px;
+  outline: 3px solid rgb(255 255 255 / 0.9);
+  outline-offset: 0;
+  box-shadow: none;
+}
+[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
+  transition: none;
+}
+[data-tv] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
+  transition: none;
 }
 
 
@@ -234,8 +243,8 @@ html.dark {
    Collections (BoxSet) have none either and reserve nothing.
    Held while focus-visible so it doesn't collapse and reopen between posters.
    (:has() can't nest inside :has(), so there is no [data-open] clause.) */
-[data-page='home']:has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content),
-[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content) {
+[data-page='home']:not([data-tv] *):has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content),
+[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content) {
   margin-bottom: -3rem !important;
   padding-bottom: calc(var(--open-panel-height) + var(--open-panel-offset) + 3rem) !important; /* panel + room for the shadow */
 }
@@ -244,10 +253,10 @@ html.dark {
    and the reserve above would add the panel's height on top of it: rows with captions then leave a bigger gap than rows without. So, under the same
    condition as the reserve (no shift when the card opens), the caption box is collapsed to no height. Its text still shows until the card opens,
    since it simply overflows the empty box. */
-[data-page='home']:has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']),
-[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']) {
+[data-page='home']:not([data-tv] *):has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']),
+[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']) {
   height: 0;
-  margin-top: 0;
+  margin-bottom: -0.5rem; /* cancels the 0.5rem the card puts above its caption (space-y-2), which stays so the neighbours' captions keep their gap to the picture */
 }
 
 [data-ui='media-row']:has([data-open]) {
@@ -1001,6 +1010,134 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
 }
 
+
+/* ── Home (TV) ────────────────────────────────────────────────────────── */
+
+/* A TV has no pointer, so the Home (desktop) block above never applies. The app lays a TV out at 1280 x 720 whatever
+   its resolution, so this reuses the same hero card, text and buttons (and the same tunables). Only the rotating hero:
+   the remote's focus does what hover does on a desktop, in a lighter form (see the focus rule at the end). Rows stay as the app draws them. */
+@media (min-width: 1024px) {
+  /* Hero as an inset rounded card, like the new Netflix home: it starts below the top bar, lines up with the rows,
+     and the first row follows after a small gap */
+  html[data-tv] [data-page='home'] [data-ui='hero'] {
+    --hero-card-h: max(24rem, min(calc(var(--hero-height, 30rem) * var(--hero-card-scale)), calc(100vh - 5.5rem - var(--hero-top-gap) - var(--row-peek))));
+  }
+  /* The card only exists for the rotating hero (it has no data-follow attribute); both "Follow" modes keep the app's own plain hero */
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) {
+    margin-top: var(--hero-top-gap) !important;
+    margin-inline: 0 2.5rem !important;
+    width: auto !important;
+    height: var(--hero-card-h) !important;
+    border-radius: 1.5rem;
+    box-shadow: 0 0 0 1px var(--hero-edge), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
+    margin-top: 1.5rem;
+  }
+  /* Artwork box sized from the card's own height (the app sizes it as 2.6x its hero height, which crops a taller card's picture top and bottom) */
+  html[data-tv] [data-page='home'] [data-ui='backdrop-frame'] {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: var(--hero-art-ratio);
+    /* Only the picture's left edge blends into the empty left side, over --hero-fade on a sine-like curve (no visible band) */
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) calc(var(--hero-fade) * 0.1), rgb(0 0 0 / 0.15) calc(var(--hero-fade) * 0.25), rgb(0 0 0 / 0.35) calc(var(--hero-fade) * 0.4), rgb(0 0 0 / 0.6) calc(var(--hero-fade) * 0.55), rgb(0 0 0 / 0.82) calc(var(--hero-fade) * 0.72), rgb(0 0 0 / 0.95) calc(var(--hero-fade) * 0.88), black var(--hero-fade));
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+    inset-inline-start: 0 !important;
+    padding-inline-start: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-dots'] {
+    inset-inline-end: 1.5rem !important;
+    bottom: 1.5rem !important;
+    padding: 0.5rem 0.75rem;
+    border-radius: 9999px;
+    background: rgb(0 0 0 / 0.5);
+  }
+  /* No dark shades over the picture: no left, bottom or top darkening (also drops the app's 2px edge mask on the artwork layer) */
+  html[data-tv] [data-page='home'] [data-ui='hero-shade'] {
+    display: none !important;
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-art'] {
+    mask-image: none !important;
+  }
+
+  /* Hero text: heavier title, readable overview in a narrow column */
+  html[data-tv] [data-page='home'] [data-ui='hero-title'] {
+    max-width: 40rem;
+    font-weight: 800;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-logo'] {
+    max-height: 9rem !important;
+    max-width: min(30rem, 75%) !important;
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-overview'] {
+    max-width: 44rem;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: #fff;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-meta'] {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.78);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  }
+
+  /* Hero and title-page buttons: Play solid white, More info translucent grey */
+  html[data-tv] [data-page='home'] :is([data-ui='hero-action']) {
+    height: 3rem;
+    padding-inline: 1.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: 9999px;
+  }
+  html[data-tv] [data-page='home'] :is([data-ui='hero-action']:not([data-name='info'])):hover {
+    background: rgb(255 255 255 / 0.75);
+  }
+  /* Play is solid white, so a white ring is invisible on it: like Netflix, focus scales it up and dims the fill instead of adding a ring */
+  html[data-tv] [data-page='home'] :is([data-ui='hero-action']:not([data-name='info'])):focus-visible {
+    --tw-ring-color: transparent !important;
+    background: rgb(255 255 255 / 0.6);
+    transform: scale(1.08);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-action'][data-name='info'] {
+    background: rgb(109 109 110 / 0.7);
+    border-color: transparent;
+    color: #fff;
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-action'][data-name='info']:hover {
+    background: rgb(109 109 110 / 0.5);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero-action'][data-name='info']:focus-visible {
+    --tw-ring-color: transparent !important;
+    background: rgb(109 109 110 / 0.5);
+    transform: scale(1.08);
+  }
+  /* More room between the description and the buttons */
+  html[data-tv] [data-page='home'] [data-ui='hero-actions'] {
+    margin-top: 1.5rem !important;
+  }
+
+  /* Focus on the hero (the remote's focus). Kept cheap for a TV: a plain white ring, no lift, no fade and no animated height,
+     only the description opening from 2 to 4 lines. */
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within [data-ui='hero-overview'] {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+}
 
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
