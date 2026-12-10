@@ -36,6 +36,7 @@
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home (desktop): hairline around the hero card so it stands out from the page background; transparent to remove */
   --hero-lift: 1.01;            /* Home (desktop): how much the hero card grows on hover or focus (1 = no lift) */
+  --tv-hero-height: 71vh;       /* TV: hero card height as a share of the screen (Netflix's TV home is about 70%); only the title and top of the first row show under it */
   --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
   --row-peek: calc(5.5rem + max((var(--wide-card-basis) - 1rem) * 0.5625 + 3.2rem, (var(--poster-basis) - 1rem) * 1.5)); /* Space reserved under the hero so the first row (title + cards) stays fully on screen; follows the card sizes above */
   --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
@@ -243,8 +244,8 @@ html.dark {
    Collections (BoxSet) have none either and reserve nothing.
    Held while focus-visible so it doesn't collapse and reopen between posters.
    (:has() can't nest inside :has(), so there is no [data-open] clause.) */
-[data-page='home']:not([data-tv] *):has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content),
-[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content) {
+[data-page='home']:has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content),
+[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-nav-self-scroll], .UI-Carousel__content) {
   margin-bottom: -3rem !important;
   padding-bottom: calc(var(--open-panel-height) + var(--open-panel-offset) + 3rem) !important; /* panel + room for the shadow */
 }
@@ -253,8 +254,8 @@ html.dark {
    and the reserve above would add the panel's height on top of it: rows with captions then leave a bigger gap than rows without. So, under the same
    condition as the reserve (no shift when the card opens), the caption box is collapsed to no height. Its text still shows until the card opens,
    since it simply overflows the empty box. */
-[data-page='home']:not([data-tv] *):has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']),
-[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):not([data-tv] *):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']) {
+[data-page='home']:has([data-ui='hero']:not([data-follow])) [data-ui='media-row']:has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']),
+[data-page]:not([data-page='home']) [data-ui='media-row']:not([data-row='seasons'], [data-row='similar'], [data-shape='square']):has(:focus-visible:not([data-type='BoxSet'])) :is([data-ui='poster-card-text'], [data-ui='wide-card-text']) {
   height: 0;
   margin-bottom: -0.5rem; /* cancels the 0.5rem the card puts above its caption (space-y-2), which stays so the neighbours' captions keep their gap to the picture */
 }
@@ -1020,7 +1021,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   /* Hero as an inset rounded card, like the new Netflix home: it starts below the top bar, lines up with the rows,
      and the first row follows after a small gap */
   html[data-tv] [data-page='home'] [data-ui='hero'] {
-    --hero-card-h: max(24rem, min(calc(var(--hero-height, 30rem) * var(--hero-card-scale)), calc(100vh - 5.5rem - var(--hero-top-gap) - var(--row-peek))));
+    --hero-card-h: var(--tv-hero-height);
   }
   /* The card only exists for the rotating hero (it has no data-follow attribute); both "Follow" modes keep the app's own plain hero */
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) {
@@ -1125,19 +1126,58 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
 
   /* Focus on the hero (the remote's focus). Kept cheap for a TV: a plain white ring, no lift, no fade and no animated height,
-     only the description opening from 2 to 4 lines. */
+     only the description opening from 3 to 4 lines. */
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
     box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within [data-ui='hero-overview'] {
     -webkit-line-clamp: 4;
     line-clamp: 4;
   }
 }
+
+/* ── Top bar (TV) ─────────────────────────────────────────────────────── */
+
+/* Netflix's TV layout: the profile (with its drop-down arrow) on the left, the logo on the right. The bar is a three column grid
+   (start, tabs, end), so the logo and the account group swap columns; the tabs stay centred. The settings cog sits next to the profile. */
+@media (min-width: 1024px) {
+  html[data-tv] [data-ui='top-tabs'] .grid > :first-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  html[data-tv] [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html[data-tv] [data-ui='top-tabs'] [data-ui='top-tabs-end'] {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  /* Profile first, then the cog */
+  html[data-tv] [data-ui='top-tabs-actions'] {
+    flex-direction: row-reverse;
+  }
+  /* Drop-down arrow beside the profile picture */
+  html[data-tv] [data-ui='top-tabs-actions'] [data-name='account'] {
+    width: auto;
+    gap: 0.5rem;
+    padding-inline: 0.25rem 0.75rem;
+  }
+  html[data-tv] [data-ui='top-tabs-actions'] [data-name='account']::after {
+    content: '';
+    flex: none;
+    border: 0.3125rem solid transparent;
+    border-top-color: rgb(255 255 255 / 0.7);
+    border-bottom-width: 0;
+  }
+}
+
 
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
