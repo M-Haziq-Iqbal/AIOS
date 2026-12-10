@@ -2,12 +2,31 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.4.0
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Added
+- **Hero hover and focus effect.** On Home (desktop, rotating hero only), hovering or focusing the hero card gives it the same white glow as the posters and a slight lift, and opens the description from 2 to 4 lines. The text is anchored at the bottom, so it grows upward and nothing around the card moves. The lift is switched off for people who use reduced motion. New tunable: `--hero-lift` (set to `1` to turn it off).
+- **Hero card on TV.** The rounded hero card, its text and buttons, and the hero focus effect now also apply on a TV (rotating hero only), where the remote's focus acts as hover. They never applied there before, because a TV has no pointer and the desktop rules need one. A TV always lays the page out at 1280 x 720 whatever its resolution, so the same sizes work on every TV. Its height is set by `--tv-hero-height` (71vh, about the share Netflix's own TV home gives it, so only the first row's title peeks out below), and the description is a narrower column (`32rem`) that shows 3 lines, opening to 4. Rows are unchanged on TV apart from the lighter focus below.
+- **Netflix-style top bar on TV.** The profile (a slightly smaller button, with a square-cornered picture and a drop-down arrow beside it) now sits on the left and the logo on the right. The settings cog moves into the row of tabs as its last item, and the tabs stay centred together with it. The item the remote is on is a solid white pill with dark text, so it can't be mistaken for the page you are on (the soft pill). Desktop keeps the logo on the left.
+- **Play on another device hidden on TV.** The title page's cast button is hidden on a TV, which is the device you play on.
+- **Settings cog grouped with the tabs on desktop.** The cog is now the last item in the row of tabs, and the tabs and the cog are centred together. It is left where it was in the desktop app (where the window buttons sit beside the account) and with the Pill top bar style, where it would end up outside the pill.
+
+### Changed
+- **Lighter on a TV.** Moving the remote between cards was laggy compared to the app's own UI. On a TV the room reserved under a focused row (for the description panel) now changes instantly instead of animating over 0.2s, and the focus is a plain white 3px outline instead of the blurred, fading glow. The hero card on TV is also simpler: a white ring, no lift and no animated description (it jumps from 2 to 4 lines). Desktop is unchanged.
+
+### Fixed
+- **Captions of neighbouring cards touching their picture.** With a card in the Continue watching row selected by keyboard, the other cards' captions jumped up against their pictures. The 1.3.1 caption collapse also removed the gap above every caption; it now keeps that gap, so the captions stay where they were.
+
+### Removed
+- **Details moved above the body.** The item page's Details block (studios, first aired, country) is back in its default place, below the actions, instead of being pulled up under the header.
+
 ## 1.3.1
 
 Tested against AIOStreams nightly 2026.12.05.
 
 ### Fixed
-
 - **Bigger gap under Continue watching.** A wide card's caption is hidden while the card is open but still took room, which the panel reserve then added to, so wide rows left about 50px more space under the description than poster rows. The caption box now collapses while the row is focused, so every row leaves the same gap.
 - **Bigger gap beside a slid-out card.** The neighbours of an open card were still nudged aside, on top of the card's own margin. They are no longer nudged, and the open card's margins are retuned (`--open-scale-room` `0.6rem` to `0.75rem`, `--open-gap-left` and `--open-gap-right` `0.5rem` to `0`), so the gap matches the normal one. Raise `--open-gap-left` / `--open-gap-right` for extra room for the glow.
 
@@ -16,16 +35,13 @@ Tested against AIOStreams nightly 2026.12.05.
 Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
-
 - **Netflix-style hover popup.** The popup that opens over a card when the pointer rests on it now has the picture on top with the logo at its bottom left, and a dark panel below with scores, year, length, a boxed age rating, genres, a two-line description and an inset resume bar. The panel grows a little on cards that have a resume bar, so the bar never touches the text. New tunables: `--preview-panel` (panel colour), `--preview-panel-height` and `--preview-bar-room`. Popups opened by keyboard focus are unchanged.
 
 ### Changed
-
 - **Wide cards on Home** (continue watching and similar rows) are bigger: `--wide-card-basis` goes from `24rem` to `28rem`, so their slide-out preview is closer in size to a poster's. The space reserved under the hero follows automatically.
 - **Top bar current tab** is now a soft translucent pill with white text instead of a solid white pill with black text, closer to the official Netflix look. Adjust it with the new `--tab-active-bg` tunable.
 
 ### Fixed
-
 - Card glow no longer drops to a faint glow when the pointer rests on a poster and it opens into a preview or slide-out card. It now keeps the full glow, matching keyboard focus.
 
 ## 1.2.0
@@ -33,7 +49,6 @@ Tested against AIOStreams nightly 2026.12.05.
 Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
-
 - **Netflix-style top bar tabs.** When the navigation runs along the top and the app's "show tab names" setting is on, tabs show as text. The current page is a white pill with black text. Search stays an icon and moves to the front. Settings and Account keep their icons.
 - **Readable, commented source.** The file now has a table of contents, section headers, comments explaining the open-card and hero rules, and two gotchas (`:has()` cannot be nested inside `:has()`, and `!important` is only used where the app's own utility classes would win).
 - **Commented-out optional extras** (off until uncommented):
@@ -41,11 +56,9 @@ Tested against AIOStreams nightly 2026.12.05.
   - "No entrance animations" block.
 
 ### Changed
-
 - **Neighbour nudge** now uses the CSS `translate` property with a `--s` direction variable instead of `transform: translateX(...)`. Cards still step aside when a neighbour is hovered or focused, but the shift can no longer clash with a card's own scale. No visual difference.
 
 ### Removed
-
 - Forced red progress bar fill. Progress bars now follow the Accent setting; set Accent to `#e50914` (Settings > Theme) for Netflix red.
 
 ## 1.1.0

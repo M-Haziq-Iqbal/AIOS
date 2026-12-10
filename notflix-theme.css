@@ -1175,6 +1175,34 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
 }
 
+/* ── Top bar (desktop) ────────────────────────────────────────────────── */
+
+/* The settings cog joins the row of tabs, as its last item, the way it does on a TV (see "Top bar (TV)" above for how). The bar becomes
+   four columns: logo | tabs | cog | account, with the tabs and the cog centred together. Not in the desktop app, where the window buttons
+   sit beside the account, and not when the "Pill" top bar style is on, as the cog would then sit outside the pill of tabs. */
+@media (min-width: 1024px) {
+  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) .grid {
+    grid-template-columns: 1fr auto auto 1fr;
+  }
+  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) :is([data-ui='top-tabs-end'], [data-ui='top-tabs-actions']) {
+    display: contents;
+  }
+  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-pages'] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-actions'] [data-name='settings'] {
+    grid-column: 3;
+    grid-row: 1;
+    margin-inline-start: -1.25rem; /* the grid gap is wider than the gap between tabs */
+  }
+  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-actions'] [data-name='account'] {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
 /* Netflix-style tabs. Only when the app's "show tab names" setting is on (the label span is then no longer .hidden).
