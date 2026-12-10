@@ -983,17 +983,20 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     scale: var(--hero-lift);
     box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
+  /* The description is always clamped to 4 lines; its height is what changes, so it can animate */
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    max-height: 2lh;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) [data-ui='hero-overview'] {
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+    max-height: 4lh;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) {
       scale: 1;
+    }
+    [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+      transition: none;
     }
   }
 }
