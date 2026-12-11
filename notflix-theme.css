@@ -75,15 +75,25 @@
 }
 
 /* Home's wide cards (continue watching and similar) follow Settings -> Browsing -> Under posters, which the app only applies to posters.
-   The app writes the choice into each row's --poster-text value, so that is what these rules read: "calc(0rem)" is Nothing, a "1.25rem" is
-   Title, and a closing "+ 1rem)" is Year. No Title hides the title and the time left; no Year hides the episode or year line; with neither,
-   the caption goes completely. Only on Home, so the episode lists on a title page keep their names. */
-[data-page='home'] [data-ui='media-row'][style*='--poster-text: calc(0rem)'] [data-ui='wide-card-text'] {
-  display: none;
+   The app writes the choice into each row's --poster-text value, so that is what these style queries read ("calc(0rem)" is Nothing,
+   "calc(0.5rem + 1.25rem)" is Title only, "calc(0.5rem + 1rem)" is Year only). No Title hides the title and the time left; no Year hides
+   the episode or year line; with neither, the caption goes completely. Only on Home, so the episode lists on a title page keep their names.
+   Not written as [style*=...] selectors: a style attribute in a selector makes the browser re-check every card each time the row's own
+   style changes, which it does on every frame of a drag, and made dragging a row noticeably heavier. */
+@container style(--poster-text: calc(0rem)) {
+  [data-page='home'] [data-ui='wide-card-text'] {
+    display: none;
+  }
 }
-[data-page='home'] [data-ui='media-row']:not([style*='1.25rem']) :is([data-ui='wide-card-title'], [data-ui='wide-card-meta']),
-[data-page='home'] [data-ui='media-row']:not([style*='+ 1rem)']) [data-ui='wide-card-subtitle'] {
-  display: none;
+@container style(--poster-text: calc(0rem)) or style(--poster-text: calc(0.5rem + 1rem)) {
+  [data-page='home'] :is([data-ui='wide-card-title'], [data-ui='wide-card-meta']) {
+    display: none;
+  }
+}
+@container style(--poster-text: calc(0rem)) or style(--poster-text: calc(0.5rem + 1.25rem)) {
+  [data-page='home'] [data-ui='wide-card-subtitle'] {
+    display: none;
+  }
 }
 
 [data-ui='poster-card'][data-favourite] [data-ui='poster-card-image']::after {
@@ -288,10 +298,10 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   transition: margin-bottom 0.2s ease;
 }
 
-/* Home, top bar: the row's clip edge on the left moves from the page gap out to the window edge (the first card stays where it is), so a row
+/* Home and the collection page's rows, top bar: the row's clip edge on the left moves from the page gap out to the window edge (the first card stays where it is), so a row
    scrolled sideways slides off the window edge instead of being cut off at the gap. The mirror of the right end, which already runs to the window edge. */
 @media (min-width: 1024px) {
-  html[data-nav='top']:not([data-tv]) [data-page='home'] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
+  html[data-nav='top']:not([data-tv]) :is([data-page='home'], [data-ui='collection-rows']) [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
     margin-inline-start: calc((var(--row-bleed-start) + 0.375rem) * -1 - var(--page-gutter) - env(safe-area-inset-left)) !important;
     padding-inline-start: calc(var(--row-bleed-start) + var(--page-gutter) + env(safe-area-inset-left)) !important;
   }
@@ -413,20 +423,20 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 
 /* Popup: panel colour fills the room under the picture; shifted up by half of it so the whole popup, not just its picture, is centred on the card.
    --preview-h is this popup's panel height: the tunable, plus room for the resume bar when it has one. */
-[data-ui='card-preview']:not([style*='height']) {
+[data-ui='card-preview']:not(:has(> .h-full)) {
   --preview-h: var(--preview-panel-height);
 }
-[data-ui='card-preview']:not([style*='height']):has([data-ui='progress-bar']) {
+[data-ui='card-preview']:not(:has(> .h-full)):has([data-ui='progress-bar']) {
   --preview-h: calc(var(--preview-panel-height) + var(--preview-bar-room));
 }
-[data-ui='card-preview']:not([style*='height']) {
+[data-ui='card-preview']:not(:has(> .h-full)) {
   padding-bottom: var(--preview-h);
   background: var(--preview-panel);
   translate: 0 calc(var(--preview-h) / -2);
 }
 
 /* The layer over the picture becomes the panel, hung under it. It keeps its opacity when a trailer plays (the app fades it after a moment) */
-[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) {
+[data-ui='card-preview']:not(:has(> .h-full)) > div:first-child > div > div:nth-child(2) {
   inset: auto;
   top: 100%;
   left: 0;
@@ -436,30 +446,30 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   opacity: 1;
 }
 /* The text block flows inside the panel; the logo and title lift out of it onto the picture */
-[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) > div:nth-child(2) {
+[data-ui='card-preview']:not(:has(> .h-full)) > div:first-child > div > div:nth-child(2) > div:nth-child(2) {
   position: static;
   padding: 0;
 }
 
 /* Shade: a soft darkening at the bottom of the picture only, so the logo reads; the panel itself is flat */
-[data-ui='card-preview']:not([style*='height']) > div:first-child > div > div:nth-child(2) > div:first-child {
+[data-ui='card-preview']:not(:has(> .h-full)) > div:first-child > div > div:nth-child(2) > div:first-child {
   inset: auto 0 100% 0;
   height: 6rem;
   background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent);
 }
 
 /* Logo (or the title when there is none) at the bottom left of the picture */
-[data-ui='card-preview']:not([style*='height']) :is([data-ui='card-preview-logo'], [data-ui='card-preview-title']) {
+[data-ui='card-preview']:not(:has(> .h-full)) :is([data-ui='card-preview-logo'], [data-ui='card-preview-title']) {
   position: absolute;
   inset-inline-start: 1rem;
   bottom: calc(100% + 1rem);
   max-width: 55%;
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-logo'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-logo'] {
   max-height: 4.5rem;
   filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-title'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-title'] {
   font-size: 1.5rem;
   line-height: 1.75rem;
   font-weight: 800;
@@ -469,7 +479,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 
 /* Facts on one line: scores first, then year and length, the age rating last in a box (Netflix's "16+" tag).
    The dots between them are dropped; spacing does that job. */
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-meta'] {
   flex-wrap: nowrap;
   gap: 0 0.875rem;
   overflow: hidden;
@@ -478,15 +488,15 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   font-weight: 600;
   color: rgb(255 255 255 / 0.75);
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-ui='meta-separator'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-meta'] [data-ui='meta-separator'] {
   display: none;
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-name='score'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-meta'] [data-name='score'] {
   order: -1;
   color: #fff;
   font-weight: 700;
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-meta'] [data-name='rating'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-meta'] [data-name='rating'] {
   padding: 0 0.375rem;
   border: 1px solid rgb(255 255 255 / 0.5);
   border-radius: 2px;
@@ -496,11 +506,11 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 }
 
 /* Episode line and genres */
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-episode'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-episode'] {
   font-size: 0.875rem;
   color: rgb(255 255 255 / 0.75);
 }
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-genres'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-genres'] {
   font-size: 0.875rem;
   font-weight: 500;
   color: #fff;
@@ -508,7 +518,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 
 /* Short description, cut to two lines (change both numbers to 1 for one line, and take 1rem off --preview-panel-height).
    To hide it like Netflix's popup, use display: none here and lower --preview-panel-height to about 5rem. */
-[data-ui='card-preview']:not([style*='height']) [data-ui='card-preview-overview'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-overview'] {
   font-size: 0.8125rem;
   color: rgb(255 255 255 / 0.7);
   -webkit-line-clamp: 2;
@@ -516,7 +526,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 }
 
 /* Resume bar: a thin rounded line inset in the panel, like Netflix's */
-[data-ui='card-preview']:not([style*='height']) [data-ui='progress-bar'] {
+[data-ui='card-preview']:not(:has(> .h-full)) [data-ui='progress-bar'] {
   inset-inline: 1rem;
   top: auto;
   bottom: 0.875rem;
@@ -1276,7 +1286,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html[data-nav='top']:not([data-tv]) [data-page] {
     padding-inline-start: calc(var(--page-gutter) + env(safe-area-inset-left));
   }
-  html[data-nav='top']:not([data-tv]) [data-page] :is([data-ui='home-rows'], [data-ui='page-body'], [data-ui='page-message']) {
+  html[data-nav='top']:not([data-tv]) [data-page] :is([data-ui='home-rows'], [data-ui='page-body'], [data-ui='page-message'], [data-ui='item-body']) {
     padding-inline-end: var(--page-gutter);
   }
   /* The app lets a row run on into the page's right padding (a 2.5rem negative margin on the row and its title line). With the wider gap that
