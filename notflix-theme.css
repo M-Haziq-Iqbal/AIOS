@@ -30,7 +30,10 @@
   --card-grow: 1.05;
   --badge-inset: 0.75rem;
   --poster-basis: 12rem;
-  --wide-card-basis: 20rem;     /* Wide cards (Home rows): width; 20rem fits about two more cards across a 1440p window than the old 28rem */
+  --wide-card-basis: calc(var(--poster-basis) * 2); /* Wide cards (Home rows): width of the item incl. its 1rem gap. Twice --poster-basis makes a wide card exactly two poster cards wide, gap between them included */
+  --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
+  --progress-inset: 1rem;       /* Resume bar: space between the bar's ends and the picture's sides */
+  --progress-lift: 0.75rem;     /* Resume bar: how far it sits above the picture's bottom edge */
   --page-gutter: 4.5rem;        /* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
   --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
@@ -144,11 +147,21 @@
 }
 
 
-/* Netflix-style resume bar: thin, on a translucent track.
-   The fill follows the Accent setting (Settings -> Theme): set it to #e50914 for Netflix red. */
+/* Netflix-style resume bar: a thin, rounded red line on a translucent track, set in from the picture's sides and lifted off its bottom edge
+   instead of running edge to edge. */
 [data-ui='progress-bar'] {
-  height: 0.1875rem;
+  height: 0.25rem;
   background: rgb(255 255 255 / 0.3);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+:is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > [data-ui='progress-bar'] {
+  inset-inline: var(--progress-inset);
+  bottom: var(--progress-lift);
+}
+[data-ui='progress-bar-fill'] {
+  background: var(--progress-color);
+  border-radius: 9999px;
 }
 
 
@@ -1223,10 +1236,6 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     grid-template-columns: auto 1fr auto;
     padding-inline: var(--page-gutter);
   }
-  /* The desktop app's window buttons stay near the window's right edge */
-  html[data-window-buttons]:not([data-tv]) [data-ui='top-tabs'] .grid {
-    padding-inline-end: 2.5rem;
-  }
 
   /* The page itself: wider side gaps, in step with the top bar above */
   html[data-nav='top']:not([data-tv]) [data-page] {
@@ -1234,6 +1243,11 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
   html[data-nav='top']:not([data-tv]) [data-page] :is([data-ui='home-rows'], [data-ui='page-body'], [data-ui='page-message']) {
     padding-inline-end: var(--page-gutter);
+  }
+  /* The app lets a row run on into the page's right padding (a 2.5rem negative margin on the row and its title line): with the wider gap
+     that left the cards ending short of the window edge but past the hero card. They now end where the hero card does. */
+  html[data-nav='top']:not([data-tv]) [data-ui='media-row'] .lg\:-me-10 {
+    margin-inline-end: 0 !important;
   }
   html:not([data-tv]) [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
     justify-self: start;
@@ -1244,7 +1258,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     inset-inline-end: calc(var(--page-gutter) + 8rem);
   }
   html[data-window-buttons]:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-pages'] [data-name='search'] {
-    inset-inline-end: calc(2.5rem + 8rem + var(--window-buttons-room));
+    inset-inline-end: calc(var(--page-gutter) + 8rem + var(--window-buttons-room));
   }
   html:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-end'] {
     padding-inline-start: 3rem;
