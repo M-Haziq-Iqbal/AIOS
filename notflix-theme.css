@@ -32,8 +32,8 @@
   --poster-basis: 12rem;
   --wide-card-basis: calc(var(--poster-basis) * 2); /* Wide cards (Home rows): width of the item incl. its 1rem gap. Twice --poster-basis makes a wide card exactly two poster cards wide, gap between them included */
   --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
-  --progress-inset: 1rem;       /* Resume bar: space between the bar's ends and the picture's sides */
-  --progress-lift: 0.75rem;     /* Resume bar: how far it sits above the picture's bottom edge */
+  --progress-inset: 20%;        /* Resume bar: space between the bar's ends and the card's sides (Netflix's bar is about 60% of the width) */
+  --progress-gap: 0.125rem;     /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.25rem */
   --page-gutter: 4.5rem;        /* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
   --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
@@ -43,7 +43,7 @@
   --tv-hero-height: 71vh;       /* TV: hero card height as a share of the screen (Netflix's TV home is about 70%); only the title and top of the first row show under it */
   --window-buttons-room: 11rem; /* Desktop app: room the divider and window buttons take at the bar's right end (moves search; widen if search overlaps the cog) */
   --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
-  --row-peek: 14rem;            /* Home (desktop): room left under the hero card for the first row: its title and the top of its cards, with the captions below the fold, like Netflix (raise to show more of the row, lower for a taller hero) */
+  --row-peek: calc(5.25rem + (var(--wide-card-basis) - 1rem) * 0.5625); /* Home (desktop): room left under the hero card for the first row: its title, a wide card and the resume bar under it, with the captions below the fold, like Netflix. Add to it to show more of the row (a shorter hero), subtract for a taller hero */
   --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
   --open-radius: 0.5rem;         /* Corner radius of a slid-out card; Home (desktop) swaps in --home-card-radius */
   --discover-title: 'Discover';
@@ -147,17 +147,25 @@
 }
 
 
-/* Netflix-style resume bar: a thin, rounded red line on a translucent track, set in from the picture's sides and lifted off its bottom edge
-   instead of running edge to edge. */
+/* Netflix-style resume bar: a thin, rounded red line on a translucent track, shorter than the card and centred under the picture.
+   The picture's box normally clips everything outside it, so on pages (not in the hover popup, which has its own bar) the clip is removed and
+   the picture and its overlays round their own corners instead. */
 [data-ui='progress-bar'] {
   height: 0.25rem;
   background: rgb(255 255 255 / 0.3);
   border-radius: 9999px;
   overflow: hidden;
 }
-:is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > [data-ui='progress-bar'] {
+[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) {
+  overflow: visible;
+}
+[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > .inset-0 {
+  border-radius: inherit;
+}
+[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > [data-ui='progress-bar'] {
   inset-inline: var(--progress-inset);
-  bottom: var(--progress-lift);
+  top: calc(100% + var(--progress-gap));
+  bottom: auto;
 }
 [data-ui='progress-bar-fill'] {
   background: var(--progress-color);
@@ -484,6 +492,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 /* Resume bar: a thin rounded line inset in the panel, like Netflix's */
 [data-ui='card-preview']:not([style*='height']) [data-ui='progress-bar'] {
   inset-inline: 1rem;
+  top: auto;
   bottom: 0.875rem;
   border-radius: 9999px;
   overflow: hidden;
@@ -1244,10 +1253,10 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html[data-nav='top']:not([data-tv]) [data-page] :is([data-ui='home-rows'], [data-ui='page-body'], [data-ui='page-message']) {
     padding-inline-end: var(--page-gutter);
   }
-  /* The app lets a row run on into the page's right padding (a 2.5rem negative margin on the row and its title line): with the wider gap
-     that left the cards ending short of the window edge but past the hero card. They now end where the hero card does. */
+  /* The app lets a row run on into the page's right padding (a 2.5rem negative margin on the row and its title line). With the wider gap that
+     stopped it short of the window edge, cutting the last card off in mid-air; it now runs to the window edge again, like Netflix. */
   html[data-nav='top']:not([data-tv]) [data-ui='media-row'] .lg\:-me-10 {
-    margin-inline-end: 0 !important;
+    margin-inline-end: calc(var(--page-gutter) * -1) !important;
   }
   html:not([data-tv]) [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
     justify-self: start;
