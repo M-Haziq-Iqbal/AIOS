@@ -43,7 +43,7 @@
   --tv-hero-height: 71vh;       /* TV: hero card height as a share of the screen (Netflix's TV home is about 70%); only the title and top of the first row show under it */
   --window-buttons-room: 11rem; /* Desktop app: room the divider and window buttons take at the bar's right end (moves search; widen if search overlaps the cog) */
   --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
-  --row-peek: calc(6.25rem + (var(--wide-card-basis) - 1rem) * 0.5625); /* Home (desktop): room left under the hero card for the first row: its title, a wide card and the resume bar under it, with the captions below the fold, like Netflix. Add to it to show more of the row (a shorter hero), subtract for a taller hero */
+  --row-peek: calc(5.75rem + (var(--wide-card-basis) - 1rem) * 0.5625); /* Home (desktop): room left under the hero card for the first row: its title, a wide card and the resume bar under it, with the captions below the fold, like Netflix. Add to it to show more of the row (a shorter hero), subtract for a taller hero */
   --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
   --open-radius: 0.5rem;         /* Corner radius of a slid-out card; Home (desktop) swaps in --home-card-radius */
   --discover-title: 'Discover';
@@ -300,12 +300,12 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 
 /* Home and the collection page's rows, top bar: the row's clip edge on the left moves from the page gap out to the window edge (the first card stays where it is), so a row
    scrolled sideways slides off the window edge instead of being cut off at the gap. The mirror of the right end, which already runs to the window edge. */
-@media (min-width: 1024px) {
+/*@media (min-width: 1024px) {
   html[data-nav='top']:not([data-tv]) :is([data-page='home'], [data-ui='collection-rows']) [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
     margin-inline-start: calc((var(--row-bleed-start) + 0.375rem) * -1 - var(--page-gutter) - env(safe-area-inset-left)) !important;
     padding-inline-start: calc(var(--row-bleed-start) + var(--page-gutter) + env(safe-area-inset-left)) !important;
   }
-}
+}*/
 
 /* The description panel hangs below the card, so the focused row reserves its height and the next row's title sits under it.
    Home: only for the rotating hero (it has no data-follow); with "Follows the selected card" the app opens no previews
