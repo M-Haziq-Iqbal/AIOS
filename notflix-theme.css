@@ -991,7 +991,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     width: auto !important;
     height: var(--hero-card-h) !important;
     border-radius: 1.5rem;
-    box-shadow: 0 0 0 1px var(--hero-edge), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+    box-shadow: 0 0 0 1px var(--hero-edge);
   }
   html[data-tv] [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
     margin-top: 1.5rem;
@@ -1029,7 +1029,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html[data-tv] [data-page='home'] [data-ui='hero-title'] {
     max-width: 40rem;
     font-weight: 800;
-    text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
+    text-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
   }
   html[data-tv] [data-page='home'] [data-ui='hero-logo'] {
     max-height: 9rem !important;
@@ -1093,7 +1093,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   /* Focus on the hero (the remote's focus). Kept cheap for a TV: a plain white ring, no lift, no fade and no animated height,
      only the description opening from 3 to 4 lines. */
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
-    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
     -webkit-line-clamp: 3;
@@ -1181,6 +1181,20 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     color: #fff !important;
     box-shadow: 0 0 0 2px #fff !important;
   }
+}
+
+/* ── Lighter on a TV (more) ───────────────────────────────────────────── */
+
+/* A TV's processor and graphics chip are far weaker than a computer's, so beyond the focus changes above: no animations from this theme
+   (they can only cost frames there), single small text shadows instead of wide blurred ones, and no large blurred shadow under the hero card
+   (the drop shadow under it is not painted on a TV). */
+html[data-tv] :is([data-ui='poster-card'], [data-ui='wide-card']),
+html[data-tv] [data-ui='media-row'] [data-ui='media-row-item'][data-open],
+html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
+  transition: none;
+}
+html[data-tv] [data-ui='media-row-item'][data-open] [data-ui='open-card'] div:has(> [data-ui^='card-preview-']) {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
 }
 
 /* ── Top bar (desktop) ────────────────────────────────────────────────── */
