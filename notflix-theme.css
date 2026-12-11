@@ -209,19 +209,10 @@ html.dark {
   }
 }
 
-/* TV mode: a plain white outline for remote-control focus. No blurred glow and no fade: a TV's graphics chip redraws a big
-   blur on every frame, which is what makes moving between cards laggy there. */
+/* TV mode: a thicker outline for remote-control focus */
 [data-tv] [data-ui='poster-card'][data-focus='own']:focus-visible [data-focus-frame],
 [data-tv] [data-ui='wide-card'] [data-focus='own']:focus-visible [data-focus-frame] {
-  outline: 3px solid rgb(255 255 255 / 0.9);
-  outline-offset: 0;
-  box-shadow: none;
-}
-[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
-  transition: none;
-}
-[data-tv] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
-  transition: none;
+  outline-width: 2px;
 }
 
 
@@ -991,7 +982,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     width: auto !important;
     height: var(--hero-card-h) !important;
     border-radius: 1.5rem;
-    box-shadow: 0 0 0 1px var(--hero-edge);
+    box-shadow: 0 0 0 1px var(--hero-edge), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
   html[data-tv] [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
     margin-top: 1.5rem;
@@ -1029,7 +1020,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html[data-tv] [data-page='home'] [data-ui='hero-title'] {
     max-width: 40rem;
     font-weight: 800;
-    text-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
   }
   html[data-tv] [data-page='home'] [data-ui='hero-logo'] {
     max-height: 9rem !important;
@@ -1090,20 +1081,33 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
     max-width: 32rem;
   }
-  /* Focus on the hero (the remote's focus). Kept cheap for a TV: a plain white ring, no lift, no fade and no animated height,
-     only the description opening from 3 to 4 lines. */
+  /* Focus on the hero (the remote's focus does what hover does on a desktop): the card lights up like the posters and lifts a little, and the
+     description opens from 3 to 4 lines, growing upward from the bottom-anchored text so nothing around the card moves. */
+  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) {
+    transition: scale 0.35s ease, box-shadow 0.35s ease;
+  }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
-    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+    scale: var(--hero-lift);
+    box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    max-width: 32rem;
+    max-height: 3lh;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within [data-ui='hero-overview'] {
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+    max-height: 4lh;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
+      scale: 1;
+    }
+    html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+      transition: none;
+    }
   }
 }
+
 
 /* ── Top bar (TV) ─────────────────────────────────────────────────────── */
 
@@ -1183,19 +1187,6 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
 }
 
-/* ── Lighter on a TV (more) ───────────────────────────────────────────── */
-
-/* A TV's processor and graphics chip are far weaker than a computer's, so beyond the focus changes above: no animations from this theme
-   (they can only cost frames there), single small text shadows instead of wide blurred ones, and no large blurred shadow under the hero card
-   (the drop shadow under it is not painted on a TV). */
-html[data-tv] :is([data-ui='poster-card'], [data-ui='wide-card']),
-html[data-tv] [data-ui='media-row'] [data-ui='media-row-item'][data-open],
-html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
-  transition: none;
-}
-html[data-tv] [data-ui='media-row-item'][data-open] [data-ui='open-card'] div:has(> [data-ui^='card-preview-']) {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
-}
 
 /* ── Top bar (desktop) ────────────────────────────────────────────────── */
 
@@ -1325,5 +1316,37 @@ html:not([data-tv]) body {
   opacity: 1 !important;
   transform: none !important;
   top: 0 !important;
+}
+*/
+
+/* ── Optional: lighter on a TV (switched off) ─────────────────────────── */
+
+/* If a TV still lags, this cuts what a weak chip finds hardest: no animation from this theme, a plain white outline instead of the blurred
+   glow, a calmer hero card (no big blurred shadow, no lift, no animated description) and a single small text shadow on the open card.
+   To switch it on, delete the comment mark on the line just below this comment and the matching one after the last rule. */
+
+/*
+html[data-tv] :is([data-ui='poster-card'], [data-ui='wide-card']),
+html[data-tv] [data-ui='media-row'] [data-ui='media-row-item'][data-open],
+html[data-tv] [data-ui='media-row-item'] [data-focus-frame],
+html[data-tv] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content),
+html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]),
+html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+  transition: none !important;
+}
+html[data-tv] [data-ui='poster-card'][data-focus='own']:focus-visible [data-focus-frame],
+html[data-tv] [data-ui='wide-card'] [data-focus='own']:focus-visible [data-focus-frame] {
+  outline: 3px solid rgb(255 255 255 / 0.9);
+  box-shadow: none;
+}
+html[data-tv] [data-ui='media-row-item'][data-open] [data-ui='open-card'] div:has(> [data-ui^='card-preview-']) {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
+}
+html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) {
+  box-shadow: 0 0 0 1px var(--hero-edge);
+}
+html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]):focus-within {
+  scale: 1;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
 }
 */
