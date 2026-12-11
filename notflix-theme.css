@@ -215,6 +215,15 @@ html.dark {
   outline-width: 2px;
 }
 
+/* TV mode: no animations that move the layout. Moving to another row, or to the next card of an opened row, changes the room reserved under a row
+   and the margins around the slid-out card. Animating those re-lays out the page on every frame, which a TV's processor cannot keep up with
+   (in a test about ten times the work of changing them instantly). The glow likewise appears at once instead of fading in. */
+html[data-tv] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content),
+html[data-tv] [data-ui='media-row'] [data-ui='media-row-item'][data-open],
+html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
+  transition: none;
+}
+
 
 /* ── Rows and open cards ──────────────────────────────────────────────── */
 
