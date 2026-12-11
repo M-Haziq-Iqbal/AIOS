@@ -30,16 +30,17 @@
   --card-grow: 1.05;
   --badge-inset: 0.75rem;
   --poster-basis: 12rem;
-  --wide-card-basis: 28rem;
+  --wide-card-basis: 20rem;     /* Wide cards (Home rows): width; 20rem fits about two more cards across a 1440p window than the old 28rem */
+  --page-gutter: 4.5rem;        /* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
-  --hero-card-scale: 1.4;       /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
+  --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home (desktop): hairline around the hero card so it stands out from the page background; transparent to remove */
   --hero-lift: 1.01;            /* Home (desktop): how much the hero card grows on hover or focus (1 = no lift) */
   --tv-hero-height: 71vh;       /* TV: hero card height as a share of the screen (Netflix's TV home is about 70%); only the title and top of the first row show under it */
   --window-buttons-room: 11rem; /* Desktop app: room the divider and window buttons take at the bar's right end (moves search; widen if search overlaps the cog) */
   --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
-  --row-peek: calc(5.5rem + max((var(--wide-card-basis) - 1rem) * 0.5625 + 3.2rem, (var(--poster-basis) - 1rem) * 1.5)); /* Space reserved under the hero so the first row (title + cards) stays fully on screen; follows the card sizes above */
+  --row-peek: 14rem;            /* Home (desktop): room left under the hero card for the first row: its title and the top of its cards, with the captions below the fold, like Netflix (raise to show more of the row, lower for a taller hero) */
   --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
   --open-radius: 0.5rem;         /* Corner radius of a slid-out card; Home (desktop) swaps in --home-card-radius */
   --discover-title: 'Discover';
@@ -67,6 +68,18 @@
 }
 
 [data-ui='poster-card'] [data-ui='unwatched-count'] {
+  display: none;
+}
+
+/* Home's wide cards (continue watching and similar) follow Settings -> Browsing -> Under posters, which the app only applies to posters.
+   The app writes the choice into each row's --poster-text value, so that is what these rules read: "calc(0rem)" is Nothing, a "1.25rem" is
+   Title, and a closing "+ 1rem)" is Year. No Title hides the title and the time left; no Year hides the episode or year line; with neither,
+   the caption goes completely. Only on Home, so the episode lists on a title page keep their names. */
+[data-page='home'] [data-ui='media-row'][style*='--poster-text: calc(0rem)'] [data-ui='wide-card-text'] {
+  display: none;
+}
+[data-page='home'] [data-ui='media-row']:not([style*='1.25rem']) :is([data-ui='wide-card-title'], [data-ui='wide-card-meta']),
+[data-page='home'] [data-ui='media-row']:not([style*='+ 1rem)']) [data-ui='wide-card-subtitle'] {
   display: none;
 }
 
@@ -808,7 +821,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   /* The card only exists for the rotating hero (it has no data-follow attribute); both "Follow" modes keep the app's own plain hero */
   [data-page='home'] [data-ui='hero']:not([data-follow]) {
     margin-top: var(--hero-top-gap) !important;
-    margin-inline: 0 2.5rem !important;
+    margin-inline: 0 var(--page-gutter) !important;
     width: auto !important;
     height: var(--hero-card-h) !important;
     border-radius: 1.5rem;
@@ -1208,6 +1221,19 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 @media (min-width: 1024px) {
   html:not([data-tv]) [data-ui='top-tabs'] .grid {
     grid-template-columns: auto 1fr auto;
+    padding-inline: var(--page-gutter);
+  }
+  /* The desktop app's window buttons stay near the window's right edge */
+  html[data-window-buttons]:not([data-tv]) [data-ui='top-tabs'] .grid {
+    padding-inline-end: 2.5rem;
+  }
+
+  /* The page itself: wider side gaps, in step with the top bar above */
+  html[data-nav='top']:not([data-tv]) [data-page] {
+    padding-inline-start: calc(var(--page-gutter) + env(safe-area-inset-left));
+  }
+  html[data-nav='top']:not([data-tv]) [data-page] :is([data-ui='home-rows'], [data-ui='page-body'], [data-ui='page-message']) {
+    padding-inline-end: var(--page-gutter);
   }
   html:not([data-tv]) [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
     justify-self: start;
@@ -1215,7 +1241,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 
   html:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-pages'] [data-name='search'] {
     position: absolute;
-    inset-inline-end: calc(2.5rem + 8rem);
+    inset-inline-end: calc(var(--page-gutter) + 8rem);
   }
   html[data-window-buttons]:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-pages'] [data-name='search'] {
     inset-inline-end: calc(2.5rem + 8rem + var(--window-buttons-room));
