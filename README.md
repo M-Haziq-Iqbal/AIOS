@@ -4,22 +4,38 @@ Rounded hero banner, expandable row previews, red progress bars, and cleaner pla
 
 ## What It Does
 
-* **Hero & Home Layout:** Frames the hero banner in a rounded, bordered card on desktop with a smooth horizontal backdrop fade mask (`--hero-fade`), pill-shaped dot indicators, larger titles/logos, a 4-line overview, and styled Play/Info buttons with subtle zoom-in focus states. Hovering or focusing the hero makes it glow like the posters and lift slightly, and opens the description from 2 to 4 lines (the lift is off for reduced-motion users). On a TV the top bar follows Netflix's TV layout (profile with a drop-down arrow on the left, logo on the right), and the same hero card, text, buttons and focus effect apply to the rotating hero, with the remote's focus acting as hover, in a lighter form (white ring, no animation) so the remote stays responsive; the rows stay as the app draws them and get a plain white focus outline instead of the glow. Hides row scrollbars and reveals row navigation arrows on hover/focus.
-* **Netflix-Style Top Bar:** When the navigation runs along the top and "show tab names" is on, tabs become plain text with the current page shown as a soft translucent pill with white text. On desktop the tabs sit next to the logo and search, Settings and the profile (a square picture with a drop-down arrow) sit at the right end, like Netflix's website. On a TV the profile is on the left and Settings follows the tabs. Search stays an icon.
-* **Card Hover, Glow & Expandable Previews:** Scales poster and wide cards on hover/focus with a soft white glow outline (and thicker focus rings in TV mode) while smoothly nudging adjacent row neighbors outward to prevent overlap (using the CSS `translate` property so it never conflicts with the card's own scale). Adds a subtle diagonal glass sheen to card overlays and expands focused row items to reveal floating titles/logos and a 3-line overview underneath, dimming the card background when a trailer plays.
-* **Netflix-Style Hover Popup:** The preview that grows over a poster or wide card when you rest the pointer on it is laid out like Netflix's: the picture on top with the title logo at its bottom left, and a dark info panel underneath with the scores, year, length, a boxed age rating, the genres, a two-line description and a thin resume bar. Only the pointer popup is restyled; popups opened by keyboard focus and the slide-out card are left as they were.
-* **Watch States, Badges & Progress:** Dims watched artwork (`40%` opacity), hides unwatched episode count badges on posters, adds a red heart (`♥`) badge to favorited posters, and styles progress bars with a thin, translucent track (the fill follows your Accent colour).
-* **Item Page & Version List:** Hides the item page poster in favor of a wider side-fade backdrop, reorders action buttons (Play, Favourite, Watched, Drop, Rating, Random, Add to Playlist, Trailer), and places version badges above the version title while hiding empty quick-filters.
-* **Discover Cleanup:** Renames the Discover header to `"Discover"`, hides the redundant Discover label, turns the catalog picker into a bold inline heading, styles the item count as a pill badge, and rounds the genre and live-group pickers into pills.
-* **Minimal Video Player:** Removes the Fit, Statistics, Skip Back, and Skip Forward buttons, reorders the remaining controls, and keeps a subtle floating clock in the top corner even when the player HUD is hidden.
-* **Easy Tweaking:** All the main sizes live in a `Tunables` block at the top (card size, hero ratio/height/fade, corner radii, hero hover lift, spacing, top bar tab highlight, hover popup panel). Two optional extras are included but commented out: a Netflix `#141414` background with Netflix Sans font, and a "no entrance animations" block. Uncomment them to enable.
+* **Hero & Home:** A rounded hero card with a side fade, larger titles, and styled Play/Info buttons. Hovering or focusing it adds the same glow as the posters, a slight lift, and a description that opens from 2 to 4 lines. Home rows run to the window edge, hide their scrollbars, and show arrows on hover.
+* **Netflix-Style Top Bar:** Plain-text tabs with the current page as a soft pill. On desktop the tabs sit next to the logo, with search, Settings and the profile (a square picture with a drop-down arrow) on the right. On a TV the profile is on the left and the logo on the right. The side gaps (`--page-gutter`) are shared by the top bar, hero and rows.
+* **Cards & Previews:** Posters and wide cards grow with a white glow on hover or focus, and their neighbours step aside. The pointer popup is laid out like Netflix's (picture, title logo, then a dark info panel), and focused row items open out to show details.
+* **Progress & Badges:** Resume bars are thin red lines under the picture (`--progress-color`), watched artwork is dimmed, favourites get a red heart, and unwatched-count badges are hidden. On Home, wide cards follow the "Under posters" setting.
+* **Item Page, Discover & Player:** A wider backdrop, reordered action buttons, a cleaner Discover header, and a minimal video player with a small floating clock.
+* **Easy Tweaking:** The main sizes (cards, side gaps, hero, progress bar, spacing) are in a `Tunables` block at the top. Two optional extras are commented out: a Netflix `#141414` background with Netflix Sans, and a lighter block for slow TVs.
 
 ## How to Set Up
 
-1. Open your AIOStreams settings and navigate to the **Custom CSS** editor.
-2. Paste the entire CSS snippet into the editor, press **Apply CSS**, then press **Keep** when asked (it undoes itself after 15 seconds otherwise).
-3. For the Netflix red, go to **Settings > Theme**, and in the **Accent** box type `#e50914`. Typing it is better than picking a swatch, because the red swatch in the palette is a darker maroon.
-4. For the Netflix-styled rounded hero card, go to **Settings > Browsing** and set the home hero to **Rotates through featured titles**. The card only appears for the rotating hero; both "Follows the selected card" modes keep the app's plain hero.
-5. For the Netflix-style tabs, put the navigation along the top and turn on the app's "show tab names" setting. Without it the tab styling stays inactive.
-6. For the hover popup, make sure card previews are on under **Settings > Browsing > Posters and grids**.
-7. Refresh the page if any row spacing or hero dimensions don't apply immediately. If the CSS ever breaks the page, add `?safe` to the address to load without it.
+The theme is too long for the Custom CSS box (the app's box only takes 20,000 characters), so turn it on from the community list instead of pasting it.
+
+**1. Add the theme**
+1. Open **Settings > Theme**.
+2. Find **CSS from the community or an address** and switch on this theme (Notflix Theme) in the community list.
+3. To update later, apply it again. The app waits for you to apply updates.
+
+**2. Change these settings so it looks right**
+
+| Where | What to set | Why |
+|---|---|---|
+| **Settings > Theme > Accent** | Type `#e50914` | The Netflix red. Typing it is better than picking the red swatch, which is a darker maroon. |
+| **Settings > Browsing > Home > Hero** | **Rotates through featured titles** | The rounded hero card only shows for the rotating hero. The "Following" modes keep the app's plain hero. |
+| **Settings > Browsing > Posters and grids > Preview the card you rest on** | Switch **on** | Needed for the Netflix-style hover popup. |
+| **Settings > Browsing > Posters and grids > Under posters** | Pick **Title**, **Year**, both, or leave it empty (**Nothing**) | Home's wide cards (Continue watching) show only what you pick. Empty hides the whole caption. |
+| **Settings > Interface > Navigation > On wide screens** | **Top tabs** | The theme is built for the top bar. With a sidebar, the top bar styling doesn't apply. |
+| **Settings > Interface > Navigation > Top bar** | **Fade** or **Bar** | Avoid **Pill**: with it, search stays in the row of tabs instead of moving to the right like Netflix. |
+| **Settings > Interface > Navigation > Tab names** | **Shown** | The Netflix-style tabs only appear when the tabs show their names. |
+
+**3. If something looks off**
+* Refresh the page if spacing or sizes don't apply.
+* If the CSS ever breaks the page, add `?safe` to the address to load without it.
+
+## Suggestions & Feedback
+
+Questions, ideas or anything that doesn't look right? Ask me in the AIOStreams Discord server.

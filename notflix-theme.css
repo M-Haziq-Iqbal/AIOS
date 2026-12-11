@@ -4,7 +4,7 @@
 
    Contents
      1. Tunables             the numbers you are most likely to change
-     2. Cards                posters and wide cards, hover, resume bar
+     2. Cards                posters and wide cards, hover, neighbours, resume bar
      3. Focus and card glow  focus ring, glow, hover glare
      4. Rows and open cards  slid-out cards and their description panel
      5. Hover popup          Netflix-style popup: picture on top, dark info panel below
@@ -124,6 +124,24 @@
   [data-ui='wide-card']:hover {
     transform: scale(var(--card-grow));
   }
+
+  /* Neighbours step aside by half of the growth when a card enlarges on hover or keyboard focus.
+     Not for the neighbours of a slid-out card: its own margin (--open-scale-room) already makes that room, so both together would widen the gap.
+     (:focus-visible is not a :has(), so it is allowed inside :has() here.) */
+  [data-ui='media-row-item'] {
+    transition: translate 180ms ease;
+  }
+  [data-ui='media-row-item']:not([data-open]):hover + [data-ui='media-row-item'],
+  [data-ui='media-row-item']:not([data-open]):has([data-focus='own']:focus-visible) + [data-ui='media-row-item'] {
+    --s: 1;
+  }
+  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]):hover),
+  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]) [data-focus='own']:focus-visible) {
+    --s: -1;
+  }
+  [data-ui='media-row-item']:not([data-open]) {
+    translate: calc(var(--s, 0) * (100% - 1rem) * (var(--card-grow) - 1) / 2);
+  }
 }
 
 [data-ui='poster-card']:focus-visible,
@@ -232,18 +250,6 @@ html.dark {
   [data-ui='card-preview'] {
     outline: 1px solid var(--card-glow-line);
     box-shadow: var(--card-glow);
-  }
-}
-
-/* While a row is held down with the mouse (dragging it sideways), cards sliding under the pointer would each light up, grow and nudge their
-   which is a lot of repainting for no benefit. Those effects pause until the button is released. */
-@media (hover: hover) {
-  [data-ui='media-row']:active :is([data-ui='poster-card'], [data-ui='wide-card']):hover {
-    transform: none;
-  }
-  [data-ui='media-row']:active [data-ui='media-row-item']:hover:not([data-open]) :is([data-focus-frame], [data-ui='poster-card-image'], [data-ui='wide-card-image']) {
-    outline: none;
-    box-shadow: none;
   }
 }
 

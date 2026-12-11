@@ -2,6 +2,25 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.5.0
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Added
+- **Home's wide cards follow "Under posters".** Settings -> Browsing -> Under posters only affected posters. On Home, the wide cards (Continue watching and similar rows) now follow it too: without Title, the title and the time left are hidden; without Year, the episode or year line is hidden; with Nothing chosen, the whole caption goes. The episode lists on a title page are not touched, so they keep their names.
+
+### Changed
+- **Wider side gaps on desktop with the top bar.** New tunable `--page-gutter` (4.5rem; the app's own is 2.5rem). The hero card, the rows, the row titles and the whole top bar (tabs, search, settings, profile, and the desktop app's window buttons) share the same left and right edges.
+- **Rows run to the window edge.** The app's row margin stopped rows short of the window edge once the gap got wider, cutting the last card off in mid-air. Rows now run to the window edge on the right; on Home and on a collection page they also run to it on the left, so scrolled cards slide off the window edge instead of being cut at the gap. The first card stays where it was.
+- **Wide cards are exactly two posters wide.** `--wide-card-basis` is now `2 x --poster-basis` (24rem, was 28rem), which makes a wide card two poster cards plus the gap between them.
+- **Taller hero card on desktop.** The first row's title, its wide cards and their resume bars show under it when the app opens, with the captions below the fold, like Netflix. New tunable `--row-peek` (worked out from `--wide-card-basis`; add to it for a shorter hero). `--hero-card-scale` goes from `1.4` to `2` so the window height is what limits the card.
+- **Resume bar like Netflix.** The progress bar on poster and wide cards is now a thin rounded line, shorter than the card (`--progress-inset`, 20% each side) and centred under the picture instead of running along its bottom edge, with a translucent track and a red fill (`--progress-color`, Netflix red). `--progress-gap` sets its distance from the picture. To draw outside the picture the card's clip is removed on pages and the picture rounds its own corners. The hover popup keeps its own bar.
+
+### Fixed
+- **Rows load new cards more than twice as fast.** Scrolling a row makes the app add new cards, and several `:has()` rules were being re-checked for each one (about 97 ms for 80 cards in a test, now about 38 ms). The Discover header rules now find their elements by looking one or two levels down instead of searching whole subtrees.
+- **Dragging a row was heavy.** Some rules (the hover popup's styling and the "Under posters" rules for wide cards) tested the `style` attribute of an element high up the tree. The row's carousel changes its own style on every frame of a drag, so the browser re-checked every card under it each frame (about eight times the style work in a test). The popup rules now tell the popup apart by its content instead, and the "Under posters" rules read the setting with style queries. Looks and behaves the same.
+- **Pressing a row opened a gap under it.** Clicking or dragging a row with the mouse focuses it, and the reserved room for a slid-out card's description (and the collapsed captions) kicked in as if you were moving through it with the keyboard or remote. Only keyboard or remote focus does that now; the mouse leaves the row as it is.
+
 ## 1.4.0
 
 Tested against AIOStreams nightly 2026.12.05.
