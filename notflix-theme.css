@@ -1162,6 +1162,13 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     border-bottom-width: 0;
   }
 
+  /* The account's menu has no box to open under (see above) and the profile is on the left, so it opens from the left edge */
+  html[data-tv] [data-ui='top-menu'] > [style*='inset-inline-end'] {
+    inset-inline-end: auto !important;
+    inset-inline-start: 2.5rem !important;
+    top: 5.5rem !important;
+  }
+
   /* Where the remote is: a solid white pill with dark text, so it can't be mistaken for the page you are on (the soft pill) */
   html[data-tv][data-tv] [data-ui='top-tabs'] [data-ui='nav-item']:focus-visible {
     background: #fff !important;
@@ -1177,14 +1184,16 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 
 /* ── Top bar (desktop) ────────────────────────────────────────────────── */
 
-/* The settings cog joins the row of tabs, as its last item, the way it does on a TV (see "Top bar (TV)" above for how). The bar becomes
-   four columns: logo | tabs | cog | account, with the tabs and the cog centred together. Not in the desktop app, where the window buttons
-   sit beside the account, and not when the "Pill" top bar style is on, as the cog would then sit outside the pill of tabs. */
+/* The settings cog joins the row of tabs, as its last item, the way it does on a TV (see "Top bar (TV)" above for how). Not with the
+   "Pill" top bar style, as the cog would then sit outside the pill of tabs.
+   The account group is dissolved (display: contents) so the cog and the profile become items of the bar itself. The app then has no
+   box to place the account's menu under, so the menu is placed by hand at the end of this section. */
 @media (min-width: 1024px) {
+  /* Web: four columns, logo | tabs | cog | account, with the tabs and the cog centred together */
   html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) .grid {
     grid-template-columns: 1fr auto auto 1fr;
   }
-  html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) :is([data-ui='top-tabs-end'], [data-ui='top-tabs-actions']) {
+  :is(html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']), html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill'])) :is([data-ui='top-tabs-end'], [data-ui='top-tabs-actions']) {
     display: contents;
   }
   html:not([data-tv], [data-window-buttons]) [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-pages'] {
@@ -1200,6 +1209,33 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     grid-column: 4;
     grid-row: 1;
     justify-self: end;
+  }
+
+  /* Desktop app: the window buttons sit after the account, so the bar is a plain row instead: logo, tabs, cog ... account | window buttons */
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) .grid {
+    display: flex;
+  }
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) .grid > :is(:first-child, [data-ui='top-tabs-pages']) {
+    flex: none;
+  }
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-actions'] [data-name='settings'],
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-divider'],
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-window-buttons'] {
+    flex: none;
+    margin-inline-start: -1.25rem; /* the row's gap is wider than the gap these had */
+  }
+  html:not([data-tv])[data-window-buttons] [data-ui='top-tabs'][data-style]:not([data-style='pill']) [data-ui='top-tabs-actions'] [data-name='account'] {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  /* The account's menu, placed by hand (see above): under the bar, against the right edge */
+  html:not([data-tv]):has([data-ui='top-tabs'][data-style]:not([data-style='pill'])) [data-ui='top-menu'] > [style*='inset-inline-end'] {
+    inset-inline-end: 2.5rem !important;
+    top: 5.5rem !important;
+  }
+  html:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) [data-ui='top-menu'] > [style*='inset-inline-end'] {
+    top: 5rem !important;
   }
 }
 
