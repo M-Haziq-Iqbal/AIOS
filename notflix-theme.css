@@ -1,6 +1,6 @@
 /* ==========================================================================
    AIOStreams web app: custom CSS, Netflix look
-   Settings -> Theme -> Custom CSS (tested against nightly 2026.12.05).
+   Settings -> Theme -> CSS from the community or an address; too long for the Custom CSS box (tested against nightly 2026.12.05).
 
    Contents
      1. Tunables             the numbers you are most likely to change
@@ -61,6 +61,12 @@
   --preview-bar-room: 0.75rem;    /* Hover popup: extra panel height added on cards that have a resume bar, so the bar never touches the text above it */
   --tab-active-bg: rgb(255 255 255 / 0.2); /* Top bar: background of the current tab's pill; raise the last number for whiter, lower for subtler */
   --row-bleed-start: 0.5625rem;   /* Padding left of the first card. The clip edge lands this + 6px left of the card, just inside the card gap, so a scrolled-past poster never shows beside the sidebar */
+}
+
+
+/* Home hero (desktop and TV): the picture's left edge fades in over --hero-fade */
+:root {
+  --hero-mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) calc(var(--hero-fade) * 0.1), rgb(0 0 0 / 0.15) calc(var(--hero-fade) * 0.25), rgb(0 0 0 / 0.35) calc(var(--hero-fade) * 0.4), rgb(0 0 0 / 0.6) calc(var(--hero-fade) * 0.55), rgb(0 0 0 / 0.82) calc(var(--hero-fade) * 0.72), rgb(0 0 0 / 0.95) calc(var(--hero-fade) * 0.88), black var(--hero-fade));
 }
 
 
@@ -125,28 +131,13 @@
     transform: scale(var(--card-grow));
   }
 
-  /* A hovered card grows to the right from its left edge and every card after it in the row steps aside by the whole growth, so the gap to
-     the next card stays as wide as at rest. (Stepping the cards on both sides needed a :has() rule on every card, which made rows slow while
-     their cards were loading.) The origin stays on the left at rest too, so the card doesn't jump when it shrinks back. Not for a slid-out
-     card: its own margin (--open-scale-room) already makes the room. */
-  [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card'], [data-ui='wide-card']) {
-    transform-origin: left center;
-  }
-  [data-ui='media-row-item']:not([data-open]):hover ~ [data-ui='media-row-item']:not([data-open]) {
-    translate: calc((100% - 1rem) * (var(--card-grow) - 1));
-  }
-}
-
-/* The same step for a card focused with the keyboard or a remote, so its gap to the next card stays as wide as at rest. */
-[data-ui='media-row-item']:not([data-open]):has(:focus-visible) ~ [data-ui='media-row-item']:not([data-open]) {
-  translate: calc((100% - 1rem) * (var(--card-grow) - 1));
-}
-[data-ui='media-row-item'] {
-  transition: translate 180ms ease;
+  /* A hovered card grows from its centre and overlaps its neighbours a little (about 0.3rem a side, inside the 1rem gap). The cards next to it
+     are not nudged aside: doing that changed the style of every card after the hovered one, which made rows with many cards slow to scroll
+     (in a test about four times the style work, most of it for those cards). */
 }
 
 [data-ui='poster-card']:focus-visible,
-[data-ui='wide-card']:has(:focus-visible) {
+[data-ui='wide-card']:focus-within:has(:focus-visible) {
   transform: scale(var(--card-grow));
 }
 
@@ -159,7 +150,7 @@
 
 
 /* Netflix-style resume bar: a thin, rounded red line on a translucent track, shorter than the card and centred under the picture.
-   The picture's box normally clips everything outside it, so on pages (not in the hover popup, which has its own bar) the clip is removed and
+   The picture's box normally clips everything outside it, so on pages (not in the hover popup, which has its own bar) the clip is removed, only on cards that have a bar, and
    the picture and its overlays round their own corners instead. */
 [data-ui='progress-bar'] {
   height: 0.25rem;
@@ -167,13 +158,13 @@
   border-radius: 9999px;
   overflow: hidden;
 }
-[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) {
+[data-page] :is([data-ui='poster-card'], [data-ui='wide-card'])[data-in-progress] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) {
   overflow: visible;
 }
-[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > .inset-0 {
+[data-page] :is([data-ui='poster-card'], [data-ui='wide-card'])[data-in-progress] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > .inset-0 {
   border-radius: inherit;
 }
-[data-page] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > [data-ui='progress-bar'] {
+[data-page] :is([data-ui='poster-card'], [data-ui='wide-card'])[data-in-progress] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) > [data-ui='progress-bar'] {
   inset-inline: var(--progress-inset);
   top: calc(100% + var(--progress-gap));
   bottom: auto;
@@ -247,30 +238,11 @@ html.dark {
   }
 }
 
-/* While a row is held down with the mouse (dragging it sideways), the cards sliding under the pointer would each grow, glow and nudge their
-   neighbours, and the hover popup would open and close. Those effects pause until the button is released. (The page can only tell that the button is down: a mouse wheel, a trackpad
-   swipe or the glide after letting go can't be detected from CSS, so those keep the effects.) */
+/* The hover popup stays out of sight while a button is held down anywhere on the page, except when the button was pressed on the popup itself.
+   (The popup is outside the row, but the page is always "active" while a button is down.)
+   There is no matching pause for the cards of a dragged row: pressing the mouse on a row made the browser re-style every card in it, twice
+   per drag, and the longer the row the longer the hitch (about 14 ms for 80 cards, 60 ms for 300, against about 1 and 4 ms without). */
 @media (hover: hover) {
-  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) {
-    translate: none !important;
-    transition: none !important;
-  }
-  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card'], [data-ui='wide-card']) {
-    transform: none;
-    transition: none;
-  }
-  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-focus-frame], [data-ui='poster-card-image'], [data-ui='wide-card-image']) {
-    outline: none;
-    box-shadow: none;
-    transition: none;
-  }
-  /* The diagonal glare (and the play icon) the app fades in over a hovered card */
-  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card-shade'], [data-ui='wide-card-play']) {
-    opacity: 0 !important;
-    transition: none !important;
-  }
-  /* The hover popup stays out of sight while a button is held down anywhere on the page, except when the button was pressed on the popup itself.
-     (The popup is outside the row, but the page is always "active" while a button is down.) */
   html:active [data-ui='card-preview']:not(:active) {
     visibility: hidden;
     pointer-events: none;
@@ -339,7 +311,9 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   margin-bottom: -0.5rem; /* cancels the 0.5rem the card puts above its caption (space-y-2), which stays so the neighbours' captions keep their gap to the picture */
 }
 
-[data-ui='media-row']:has([data-open]) {
+/* The row you are on sits above the rows after it, so a slid-out card's panel is not covered by the next row. (Written with :hover and
+   :focus-within rather than :has([data-open]), which made the browser search the whole row each time cards were added to it.) */
+[data-ui='media-row']:is(:hover, :focus-within) {
   position: relative;
   z-index: 4;
 }
@@ -417,6 +391,15 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 /* During a trailer the shade would darken the video: drop it, the panel has its own text shadow */
 [data-ui='media-row-item'][data-trailer] [data-ui='open-card'] div:has(> div > [data-ui^='card-preview-']) > div:first-child {
   opacity: 0;
+}
+
+/* Reduced motion: the neighbour step and the margin changes around rows and open cards happen at once */
+@media (prefers-reduced-motion: reduce) {
+  [data-ui='media-row-item'],
+  [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content),
+  [data-ui='media-row'] [data-ui='media-row-item'][data-open] {
+    transition: none;
+  }
 }
 
 
@@ -663,7 +646,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   order: 7;
 }
 
-[data-ui='player-button'][data-name='picture-in-picture'] {
+[data-ui='player-button'][data-name='mini-player'] {
   order: 8;
 }
 
@@ -701,13 +684,14 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 
 
 /* ── Discover ─────────────────────────────────────────────────────────── */
-/* Rules written with :has() are kept cheap on purpose: a :has() that has to search a whole subtree, or that sits on the last part of a
-   selector that can match any element, is re-checked for every card the row loads (about 50 ms for 80 cards). So the picker wrappers are
-   found by looking one or two levels down, and the content below the filters by the filters that precede it.
-   Every rule below is anchored to the Discover header:
-   [data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) */
+/* Rules written with :has() are kept cheap on purpose. Every rule below is anchored to the Discover content column,
+   [data-page='discover'] [data-ui='page-body'] > div:not([hidden]), with no :has() on it (the :not([hidden]) only keeps the
+   selector as specific as before, so the app's own classes still lose to these rules). That column also holds the card grid, and a :has() on an
+   element whose subtree keeps changing makes the browser re-style the whole subtree whenever cards are added (in a test, 24 new cards cost
+   about 30 ms with the old anchor and about 3 ms now), which is what made scrolling the catalogue less smooth while posters were still loading in.
+   Inside the header the picker wrappers are found by looking one or two levels down. */
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -715,42 +699,42 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   row-gap: 0;
 }
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) > [data-ui='page-header'],
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) > [data-ui='page-header'] > [data-ui='page-actions'],
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) > [data-ui='page-header'] > :has(> [data-ui='page-title']) {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) > [data-ui='page-header'],
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) > [data-ui='page-header'] > [data-ui='page-actions'],
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) > [data-ui='page-header'] > :has(> [data-ui='page-title']) {
   display: contents;
 }
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) > [data-ui='discover-filters'] ~ :is(div, section, ul, ol) {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) > [data-ui='discover-filters'] ~ :is(div, section, ul, ol) {
   flex: 0 0 100%;
   order: 10;
 }
 
 /* Fixed "Discover" title (the app's own title text is blanked, the pseudo-element replaces it) */
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='page-title'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='page-title'] {
   flex: 0 0 100%;
   order: 1;
   font-size: 0;
   line-height: 0;
 }
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='page-title']::after {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='page-title']::after {
   content: var(--discover-title);
   display: block;
   font-size: 1.875rem;
   line-height: 2.25rem;
 }
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='discover-label'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='discover-label'] {
   display: none;
 }
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) > [data-ui='discover-filters'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) > [data-ui='discover-filters'] {
   flex: 0 0 100%;
   order: 2;
 }
 
 /* Catalog picker as a large heading */
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='page-actions'] > :has(> [data-ui='catalog-picker'], > * > [data-ui='catalog-picker']) {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='page-actions'] > :has(> [data-ui='catalog-picker'], > * > [data-ui='catalog-picker']) {
   order: 3;
   flex: 0 1 auto;
   width: fit-content;
@@ -789,7 +773,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 }
 
 /* Result count as a small pill */
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='discover-count'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='discover-count'] {
   order: 4;
   flex: none;
   display: inline-block;
@@ -810,7 +794,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 }
 
 /* Genre and sort pickers sit on the right of the same line */
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='page-actions'] > :has(> [data-ui='genre-picker'], > * > [data-ui='genre-picker']) {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='page-actions'] > :has(> [data-ui='genre-picker'], > * > [data-ui='genre-picker']) {
   order: 5;
   flex: none;
   width: fit-content;
@@ -824,13 +808,13 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   gap: 0.375rem;
 }
 
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='sort-picker'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='sort-picker'] {
   order: 6;
   margin-top: var(--discover-line-gap);
   margin-inline-start: auto;
 }
 /* When the genre picker is present it already pushes right, so sort follows it directly */
-[data-ui='page-body'] > div:has(> [data-ui='discover-filters']):has([data-ui='catalog-picker']) [data-ui='page-actions'] > :has(> [data-ui='genre-picker'], > * > [data-ui='genre-picker']) ~ [data-ui='sort-picker'] {
+[data-page='discover'] [data-ui='page-body'] > div:not([hidden]) [data-ui='page-actions'] > :has(> [data-ui='genre-picker'], > * > [data-ui='genre-picker']) ~ [data-ui='sort-picker'] {
   margin-inline-start: 0;
 }
 
@@ -906,7 +890,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     max-width: 100%;
     aspect-ratio: var(--hero-art-ratio);
     /* Only the picture's left edge blends into the empty left side, over --hero-fade on a sine-like curve (no visible band) */
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) calc(var(--hero-fade) * 0.1), rgb(0 0 0 / 0.15) calc(var(--hero-fade) * 0.25), rgb(0 0 0 / 0.35) calc(var(--hero-fade) * 0.4), rgb(0 0 0 / 0.6) calc(var(--hero-fade) * 0.55), rgb(0 0 0 / 0.82) calc(var(--hero-fade) * 0.72), rgb(0 0 0 / 0.95) calc(var(--hero-fade) * 0.88), black var(--hero-fade));
+    mask-image: var(--hero-mask);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
     inset-inline-start: 0 !important;
@@ -1085,7 +1069,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     max-width: 100%;
     aspect-ratio: var(--hero-art-ratio);
     /* Only the picture's left edge blends into the empty left side, over --hero-fade on a sine-like curve (no visible band) */
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) calc(var(--hero-fade) * 0.1), rgb(0 0 0 / 0.15) calc(var(--hero-fade) * 0.25), rgb(0 0 0 / 0.35) calc(var(--hero-fade) * 0.4), rgb(0 0 0 / 0.6) calc(var(--hero-fade) * 0.55), rgb(0 0 0 / 0.82) calc(var(--hero-fade) * 0.72), rgb(0 0 0 / 0.95) calc(var(--hero-fade) * 0.88), black var(--hero-fade));
+    mask-image: var(--hero-mask);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
     inset-inline-start: 0 !important;
@@ -1168,10 +1152,6 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     margin-top: 1.5rem !important;
   }
 
-  /* A narrower description column, like Netflix's TV home */
-  html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
-    max-width: 32rem;
-  }
   /* Focus on the hero (the remote's focus does what hover does on a desktop): the card lights up like the posters and lifts a little, and the
      description opens from 3 to 4 lines, growing upward from the bottom-anchored text so nothing around the card moves. */
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) {
@@ -1182,7 +1162,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
   }
   html[data-tv] [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
-    max-width: 32rem;
+    max-width: 32rem; /* a narrower description column, like Netflix's TV home */
     max-height: 3lh;
     transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }

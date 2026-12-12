@@ -2,6 +2,20 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.6.1
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Changed
+- **Hovered cards no longer push their neighbours aside.** A hovered or keyboard-focused card now grows from its centre and overlaps its neighbours by about 0.3rem a side, inside the 1rem gap, as it did before 1.6.0. Moving the pointer across a row used to change the style of every card after the hovered one (up to 79 in a row of 80), which made rows less smooth to scroll than with the default theme. In a test, style work while moving across a row of 80 cards went from about 124 ms to about 21 ms. The slid-out card's own margin is unchanged.
+- **Cheaper stacking of the open row.** The row with a slid-out card is raised above the next row with `:is(:hover, :focus-within)` instead of `:has([data-open])`, so the browser no longer searches the whole row each time cards are added to it. A hovered row is now raised even when no card is open, which looks the same.
+
+### Removed
+- **Card effects no longer pause while a row is dragged (added in 1.6.0).** The rules that did it depended on the row being pressed, so pressing or releasing the mouse on a row made the browser re-style every card in it. That cost grows with the row: in a test about 14 ms per drag for 80 cards and about 60 ms for 300 cards, against about 1 ms and 4 ms without the rules, which is why long catalogues stuttered and short ones did not. Cards grow and glow while you drag a row again. The hover popup still stays hidden while a button is held down.
+
+### Fixed
+- **Scrolling the Discover catalogue was less smooth while posters were loading in.** The Discover header rules were anchored to a `:has()` on the page's content column, which also holds the card grid, so every batch of new cards made the browser re-style the whole column (about 29 ms for 24 new cards in a test, now about 3.5 ms). They are now anchored with `[data-page='discover'] [data-ui='page-body'] > div:not([hidden])` and no `:has()`. Looks the same.
+
 ## 1.6.0
 
 Tested against AIOStreams nightly 2026.12.05.
