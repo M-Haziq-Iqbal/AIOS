@@ -33,7 +33,7 @@
   --wide-card-basis: calc(var(--poster-basis) * 2); /* Wide cards (Home rows): width of the item incl. its 1rem gap. Twice --poster-basis makes a wide card exactly two poster cards wide, gap between them included */
   --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
   --progress-inset: 20%;        /* Resume bar: space between the bar's ends and the card's sides (Netflix's bar is about 60% of the width) */
-  --progress-gap: 0.1875rem;    /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.25rem */
+  --progress-gap: 0.25rem;      /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.3rem */
   --page-gutter: 4.5rem;        /* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
   --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
@@ -125,23 +125,24 @@
     transform: scale(var(--card-grow));
   }
 
-  /* Neighbours step aside by half of the growth when a card enlarges on hover or keyboard focus.
-     Not for the neighbours of a slid-out card: its own margin (--open-scale-room) already makes that room, so both together would widen the gap.
-     (:focus-visible is not a :has(), so it is allowed inside :has() here.) */
-  [data-ui='media-row-item'] {
-    transition: translate 180ms ease;
+  /* A hovered card grows to the right from its left edge and every card after it in the row steps aside by the whole growth, so the gap to
+     the next card stays as wide as at rest. (Stepping the cards on both sides needed a :has() rule on every card, which made rows slow while
+     their cards were loading.) The origin stays on the left at rest too, so the card doesn't jump when it shrinks back. Not for a slid-out
+     card: its own margin (--open-scale-room) already makes the room. */
+  [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card'], [data-ui='wide-card']) {
+    transform-origin: left center;
   }
-  [data-ui='media-row-item']:not([data-open]):hover + [data-ui='media-row-item'],
-  [data-ui='media-row-item']:not([data-open]):has([data-focus='own']:focus-visible) + [data-ui='media-row-item'] {
-    --s: 1;
+  [data-ui='media-row-item']:not([data-open]):hover ~ [data-ui='media-row-item']:not([data-open]) {
+    translate: calc((100% - 1rem) * (var(--card-grow) - 1));
   }
-  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]):hover),
-  [data-ui='media-row-item']:has(+ [data-ui='media-row-item']:not([data-open]) [data-focus='own']:focus-visible) {
-    --s: -1;
-  }
-  [data-ui='media-row-item']:not([data-open]) {
-    translate: calc(var(--s, 0) * (100% - 1rem) * (var(--card-grow) - 1) / 2);
-  }
+}
+
+/* The same step for a card focused with the keyboard or a remote, so its gap to the next card stays as wide as at rest. */
+[data-ui='media-row-item']:not([data-open]):has(:focus-visible) ~ [data-ui='media-row-item']:not([data-open]) {
+  translate: calc((100% - 1rem) * (var(--card-grow) - 1));
+}
+[data-ui='media-row-item'] {
+  transition: translate 180ms ease;
 }
 
 [data-ui='poster-card']:focus-visible,
@@ -200,20 +201,17 @@ html.dark {
 
 :root {
   --card-glow-line: rgb(255 255 255 / 0.35);
+  /* Two layers (a tight one and a wide soft one): every hovered card redraws its glow, so fewer and smaller layers keep rows lighter */
   --card-glow:
-    0 0 5px 1px rgb(255 255 255 / 0.7),
-    0 0 10px 1px rgb(255 255 255 / 0.45),
-    0 0 14px 1px rgb(255 255 255 / 0.25),
-    0 0 36px 4px rgb(255 255 255 / 0.16);
+    0 0 8px 1px rgb(255 255 255 / 0.6),
+    0 0 26px 3px rgb(255 255 255 / 0.2);
 }
 @supports (color: color-mix(in srgb, red, blue)) {
   :root {
     --card-glow-line: color-mix(in srgb, var(--foreground) 35%, transparent);
     --card-glow:
-      0 0 5px 1px color-mix(in srgb, var(--foreground) 70%, transparent),
-      0 0 10px 1px color-mix(in srgb, var(--foreground) 45%, transparent),
-      0 0 14px 1px color-mix(in srgb, var(--foreground) 25%, transparent),
-      0 0 36px 4px rgb(255 255 255 / 0.16);
+      0 0 8px 1px color-mix(in srgb, var(--foreground) 60%, transparent),
+      0 0 26px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
   }
 }
 
@@ -231,10 +229,6 @@ html.dark {
     outline-offset: 0;
     box-shadow: var(--card-glow);
   }
-  [data-ui='poster-card']:hover [data-ui='poster-card-image'],
-  [data-ui='wide-card']:hover [data-ui='wide-card-image'] {
-    box-shadow: 0 0 18px 2px rgb(255 255 255 / 0.18);
-  }
 }
 
 /* Keep the full glow once the pointer rests on a row item. The app then swaps the poster for a preview or slide-out card,
@@ -250,6 +244,36 @@ html.dark {
   [data-ui='card-preview'] {
     outline: 1px solid var(--card-glow-line);
     box-shadow: var(--card-glow);
+  }
+}
+
+/* While a row is held down with the mouse (dragging it sideways), the cards sliding under the pointer would each grow, glow and nudge their
+   neighbours, and the hover popup would open and close. Those effects pause until the button is released. (The page can only tell that the button is down: a mouse wheel, a trackpad
+   swipe or the glide after letting go can't be detected from CSS, so those keep the effects.) */
+@media (hover: hover) {
+  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) {
+    translate: none !important;
+    transition: none !important;
+  }
+  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card'], [data-ui='wide-card']) {
+    transform: none;
+    transition: none;
+  }
+  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-focus-frame], [data-ui='poster-card-image'], [data-ui='wide-card-image']) {
+    outline: none;
+    box-shadow: none;
+    transition: none;
+  }
+  /* The diagonal glare (and the play icon) the app fades in over a hovered card */
+  [data-ui='media-row']:active [data-ui='media-row-item']:not([data-open]) :is([data-ui='poster-card-shade'], [data-ui='wide-card-play']) {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  /* The hover popup stays out of sight while a button is held down anywhere on the page, except when the button was pressed on the popup itself.
+     (The popup is outside the row, but the page is always "active" while a button is down.) */
+  html:active [data-ui='card-preview']:not(:active) {
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 

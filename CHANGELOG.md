@@ -2,6 +2,21 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.6.0
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Added
+- **Card effects pause while a row is dragged.** While you hold the mouse button down on a row and drag it, the cards sliding under the pointer no longer grow, glow, show the diagonal glare or nudge their neighbours, and the hover popup stays hidden while a button is held anywhere on the page (unless you pressed on the popup itself). They come back when you let go. This only covers holding the button down. A mouse wheel, a trackpad swipe and the glide after letting go can't be detected from CSS.
+
+### Changed
+- **Wider gap above the resume bar.** `--progress-gap` is now 0.25rem (was 0.1875rem).
+- **Lighter card glow.** The glow around a hovered or focused card now has two shadow layers instead of four, and the extra soft glare shadow on the hovered picture is gone. It looks a little softer but costs less to redraw as cards pass under the pointer. The hero card's glow uses the same shadow.
+- **Cheaper card neighbour step.** A hovered card now grows to the right from its left edge and every card after it steps aside (by the whole growth), so the gap to the next card stays as wide as at rest. Before, both neighbours stepped aside by half each, which needed a `:has()` rule on every card and made rows slow to load new cards (about 38 ms for 80 cards in a test, now about 11 ms). A card focused with the keyboard or a remote now steps the cards after it aside too, so its gap is no longer smaller.
+
+### Fixed
+- **The neighbour step kept going while a row was dragged.** The step now pauses with the other card effects while the button is held.
+
 ## 1.5.0
 
 Tested against AIOStreams nightly 2026.12.05.
