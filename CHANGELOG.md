@@ -2,6 +2,21 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.7.1
+
+Tested against AIOStreams nightly 2026.12.05.
+
+### Changed
+- **Cards rise instead of growing.** A hovered or focused poster or wide card, in rows and in grids (Discover, search, favourites...), now lifts `--grid-card-lift` (0.5rem) instead of scaling up.
+- **Dark halo around the title page card (desktop).** The same soft shadow as around the Home hero card (`--home-dim`, `--home-dim-reach`). It fades out down the sides before the picture's bottom fade begins, so nothing is drawn along the bottom.
+- **Title page card starts where the Home hero card does (desktop).** `--item-page-inset` is now 0, so the picture card has the Home hero card's left edge, top edge and width, and everything under it follows. Raise it (1.5rem was the old value) for a narrower page; the trailer's hole shape repeats the numbers, see the comment at the card rules.
+- **No dark fade on the left of the title page picture.** `--item-text-shade` is now 0 (0.55 was the old value; up to 1 brings it back). To keep the text readable without it, the description is pure white and slightly heavier, with a stronger soft shadow behind it and the facts line.
+- **Picture-in-picture button second to last in the player.** It sat first in the control bar, left of Subtitles. It now comes just before full screen. (The old "mini player" order rule did nothing in the control bar, since the mini player's button is in the top bar, and is gone.)
+- **Rated title: the rating button fits its number.** After rating a title, the title page's rating button (star and number) was squeezed into a disc. It now widens into a pill of the same height.
+- **Hover popup stays on screen.** A card near the bottom of the window used to open a popup whose info panel ran off the screen. The popup's picture is now centred on the card with the panel hanging below it (so it is no longer cut off at the top either; `--preview-shift` brings back the old centring), and it lifts just enough (in 2.25rem steps) to fit at the bottom, in browsers that support CSS position fallbacks (Chromium 125+, which includes the desktop app).
+- **No drop-down arrow beside the profile when it has no menu.** With every page in the top bar, the profile goes straight to the account page, so the arrow (and the room it took) is hidden. Search moves over by the same amount so its gap to the settings cog stays the same. The arrow shows again when some pages move into the menu, for example in a narrow window.
+- **Discover title follows the interface language.** The fixed title is no longer always "Discover": it uses the app's own word for the Discover tab in each language the app has one for (German, Spanish, French, Malay, Chinese and others). CSS can't read the tab's text, so other languages show `--discover-title`.
+
 ## 1.7.0
 
 Tested against AIOStreams nightly 2026.12.05.
