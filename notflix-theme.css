@@ -39,6 +39,16 @@
   --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home (desktop): hairline around the hero card so it stands out from the page background; transparent to remove */
+  --hero-logo-height: 10.5rem;  /* Home (desktop): tallest the hero's title logo gets */
+  --hero-logo-width: 34rem;     /* Home (desktop): widest the hero's title logo gets (also capped at 80% of the card) */
+  --home-dim: 0.55;              /* Home (desktop): how dark the page around the hero card is (a soft black halo around the card; the card itself is not darkened; 0 = none, 1 = black) */
+  --home-dim-reach: 8rem;       /* Home (desktop): how far the dark halo around the hero card reaches */
+  --item-tagline-room: 1.5rem;  /* Title page (desktop): height kept for the tagline line, so titles without a tagline start their facts line at the same height */
+  --item-logo-height: 9rem;     /* Title page (desktop): height of the box the title logo sits in (the logo is scaled to fit it, bottom-left); the text below starts at the same height on every title */
+  --item-logo-width: 30rem;     /* Title page (desktop): width of that box (also capped at 75% of the column) */
+  --item-page-inset: 1.5rem;      /* Title page (desktop): how far the page, its picture card and the details under it are pulled in from the Home hero card's edges on each side; 0 = same width as Home. The trailer's hole shape repeats it, see the comment at the card rules */
+  --item-text-shade: 0.55;      /* Title page (desktop): how dark the shade on the left of the picture is, behind the logo, description and buttons (0 = off, 1 = black) */
+  --item-card-height: 88vh;     /* Title page (desktop): height of the picture card (still image and trailer); the trailer's hole shape repeats it, see the comment at the card rules */
   --hero-lift: 1.01;            /* Home (desktop): how much the hero card grows on hover or focus (1 = no lift) */
   --tv-hero-height: 71vh;       /* TV: hero card height as a share of the screen (Netflix's TV home is about 70%); only the title and top of the first row show under it */
   --window-buttons-room: 11rem; /* Desktop app: room the divider and window buttons take at the bar's right end (moves search; widen if search overlaps the cog) */
@@ -58,7 +68,14 @@
   --open-logo-lift: 1.25rem;      /* How far the title logo sits higher on an opened poster */
   --preview-panel: #181818;       /* Hover popup: colour of the info panel under the picture (Netflix's is about this) */
   --preview-panel-height: 7.5rem; /* Hover popup: height of that panel: room for the facts, the genres (or an episode line) and a two-line description */
-  --preview-bar-room: 0.75rem;    /* Hover popup: extra panel height added on cards that have a resume bar, so the bar never touches the text above it */
+  --preview-bar-room: 1.5rem;     /* Hover popup: extra panel height added on cards that have a resume bar: the gap above the bar (the bar's own height and the gap below it are taken out of this) */
+  --preview-bar-bottom: 1.25rem;  /* Hover popup: gap between the resume bar and the bottom of the panel */
+  --preview-time-room: 5.5rem;    /* Hover popup: room at the right end of the resume bar for the time left, like Netflix's "49 of 64m" (raise it if long times such as "1h 25m left" get cut) */
+  --item-button-size: 2.75rem;    /* Title page (desktop): height of Play and Trailer and the width and height of the round buttons */
+  --item-button-radius: 0.25rem;  /* Title page (desktop): corner radius of Play and Trailer (Netflix's is 4px); 9999px for pills */
+  --item-button-ring: rgb(255 255 255 / 0.5); /* Title page (desktop): outline of the round buttons; turns white on hover */
+  --item-button-fill: rgb(42 42 42 / 0.6);    /* Title page (desktop): fill of the round buttons */
+  --search-offset: 7.5rem;        /* Top bar (desktop): how far search's right edge sits from the bar's right edge (before the window buttons); lower = search closer to the cog, higher = further */
   --tab-active-bg: rgb(255 255 255 / 0.2); /* Top bar: background of the current tab's pill; raise the last number for whiter, lower for subtler */
   --row-bleed-start: 0.5625rem;   /* Padding left of the first card. The clip edge lands this + 6px left of the card, just inside the card gap, so a scrolled-past poster never shows beside the sidebar */
 }
@@ -516,13 +533,30 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   line-clamp: 2;
 }
 
-/* Resume bar: a thin rounded line inset in the panel, like Netflix's */
+/* Resume bar: a thin rounded line inset in the panel, like Netflix's. It stops short of the right edge, leaving room for the time left. */
 [data-ui='card-preview']:not(:has(> .h-full)) [data-ui='progress-bar'] {
-  inset-inline: 1rem;
+  inset-inline: 1rem calc(1rem + var(--preview-time-room));
   top: auto;
-  bottom: 0.875rem;
+  bottom: var(--preview-bar-bottom);
   border-radius: 9999px;
   overflow: hidden;
+}
+
+/* The time left ("23m left") moves out of the facts line to the right end of the resume bar. Only on popups that have a resume bar: without one
+   the same element is the plain length and stays in the facts line. It is positioned against the panel (the popup's text block is static), and
+   the facts line's overflow doesn't clip it because that line is not its containing block. */
+[data-ui='card-preview']:not(:has(> .h-full)):has([data-ui='progress-bar']) [data-ui='card-preview-meta'] [data-name='length'] {
+  position: absolute;
+  inset-inline-end: 1rem;
+  /* Centred on the bar: the bar is 0.25rem high and this line 1.25rem, so its bottom edge sits (1.25 - 0.25) / 2 = 0.5rem below the bar's.
+     Keep that in step if the bar's height (the generic progress-bar rule) or this line-height change. */
+  bottom: calc(var(--preview-bar-bottom) - 0.5rem);
+  width: calc(var(--preview-time-room) - 0.75rem);
+  text-align: end;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: rgb(255 255 255 / 0.7);
 }
 
 
@@ -547,7 +581,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 }
 
 [data-ui='item-actions'] > div:first-child {
-  order: 1 !important;
+  order: 0 !important;
 }
 
 [data-ui='item-actions'] > [data-ui='item-action'][data-name='favourite'] {
@@ -575,7 +609,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 }
 
 [data-ui='item-actions'] > [data-ui='item-action'][data-name='trailer'] {
-  order: 97 !important;
+  order: 1 !important;
 }
 
 [data-ui='item-actions-divider'] {
@@ -587,12 +621,194 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 }
 
 
+/* Title page buttons like Netflix's (desktop): Play is a solid white box with slightly rounded corners, the round buttons are dark discs with a
+   thin translucent ring that turns white on hover, and Trailer (which Netflix doesn't have) is a translucent grey box like the hero's More info.
+   Every plain icon action is made round (including start over and the movie download button); the rating star's wrapper and the labelled Play and Trailer are left to their own rules. */
+@media (hover: hover) and (min-width: 1024px) {
+  [data-ui='item-actions'] {
+    column-gap: 0.5rem;
+  }
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='play'] {
+    height: var(--item-button-size);
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    border-radius: var(--item-button-radius);
+    background: #fff;
+    color: #000;
+  }
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='play']:hover {
+    background: rgb(255 255 255 / 0.75);
+  }
+  /* Start over: the same white box as Play, icon only */
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='restart'] {
+    width: var(--item-button-size);
+    height: var(--item-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--item-button-radius);
+    background: #fff;
+    color: #000;
+  }
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='restart']:hover {
+    background: rgb(255 255 255 / 0.75);
+  }
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='trailer'] {
+    height: var(--item-button-size);
+    padding-inline: 1.25rem;
+    border: 0;
+    border-radius: var(--item-button-radius);
+    background: rgb(109 109 110 / 0.7);
+    color: #fff;
+    font-weight: 600;
+  }
+  [data-ui='item-actions'] [data-ui='item-action'][data-name='trailer']:hover {
+    background: rgb(109 109 110 / 0.5);
+  }
+  [data-ui='item-actions'] :is([data-ui='item-action']:not([data-name='play'], [data-name='trailer'], [data-name='restart']), [data-ui='download-button']) {
+    width: var(--item-button-size);
+    height: var(--item-button-size);
+    padding: 0;
+    border: 2px solid var(--item-button-ring);
+    border-radius: 9999px;
+    background: var(--item-button-fill);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  [data-ui='item-actions'] [data-ui='item-action']:not([data-name='play'], [data-name='trailer'], [data-name='restart']):not([data-active]) {
+    color: #fff;
+  }
+  [data-ui='item-actions'] :is([data-ui='item-action']:not([data-name='play'], [data-name='trailer'], [data-name='restart']), [data-ui='download-button']):hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+/* Tagline: always one line of a fixed height. When a title has none, the line after the logo gets the same room as extra space instead. */
+[data-ui='item-tagline'] {
+  height: var(--item-tagline-room);
+  line-height: var(--item-tagline-room);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 1024px) {
+  :is([data-ui='item-logo'], [data-ui='item-title'], [data-ui='item-name']) + [data-ui='item-meta'] {
+    margin-top: calc(2rem + var(--item-tagline-room)) !important;
+  }
+}
+
+/* Title page picture as a rounded card (desktop), like the Home hero card and Netflix's title popup: the still image and the playing trailer share
+   one shape: inset from the sides, rounded top corners, and a soft fade into the page along the bottom, with a dark shade on the left so the text
+   stays readable. The title, facts and buttons sit over the lower part of it, as before.
+   The trailer plays in a hole in the page background that the app draws itself, with its own fade (bottom and left halves) which can't be
+   tuned, so the hole's shape is replaced below by one that matches the card. That shape is an image and can't read the variables:
+   it repeats 6rem (sides: --page-gutter + --item-page-inset), 8rem (top: 5.5rem + --hero-top-gap + --item-page-inset), 88% (height), 1.5rem (corners) and the fade (solid to 58%, then eased out to the bottom). Change them there too. */
+@media (min-width: 1024px) {
+  html:not([data-tv]) {
+    --item-card-inset: calc(var(--page-gutter) + var(--item-page-inset));   /* distance from the window edge, both sides */
+    --item-card-top: calc(5.5rem + var(--hero-top-gap) + var(--item-page-inset));   /* distance from the window's top edge: the Home hero card's top, plus the same extra distance the card has from the sides compared with Home (--item-page-inset), so the card sits inside Home's card by the same amount on the top as on the left */
+    --item-card-radius: 1.5rem;
+    /* One smooth shade for the readability of the text: darkest at the left edge around the text block, easing out to the right, with a gentle
+       vertical swell so the top corner keeps its colour. Used on the still image and the trailer alike. */
+    --item-card-shade:
+      linear-gradient(to bottom, transparent 12%, rgb(0 0 0 / calc(var(--item-text-shade) * 0.4)) 52%, transparent 100%),
+      linear-gradient(to right, rgb(0 0 0 / calc(var(--item-text-shade) * 0.85)) 0%, rgb(0 0 0 / calc(var(--item-text-shade) * 0.6)) 14%, rgb(0 0 0 / calc(var(--item-text-shade) * 0.3)) 32%, rgb(0 0 0 / calc(var(--item-text-shade) * 0.1)) 48%, transparent 62%);
+    --item-card-fade: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.957) 63.2%, rgb(0 0 0 / 0.844) 68.5%, rgb(0 0 0 / 0.684) 73.8%, rgb(0 0 0 / 0.500) 79.0%, rgb(0 0 0 / 0.316) 84.2%, rgb(0 0 0 / 0.156) 89.5%, rgb(0 0 0 / 0.043) 94.8%, transparent 100%);   /* an eased fade: solid down to 58%, then softening gradually */
+  }
+  /* A narrower title page: the page is pulled in from both sides, and the card, the details under it (episodes, cast, similar titles)
+     all follow it. Rows end at the page's edge instead of running to the window edge. */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) {
+    margin-inline: var(--item-page-inset) calc(var(--page-gutter) + var(--item-page-inset));
+  }
+  /* Like the Home hero card, the text sits a little inside the card's edge. That goes for everything on the page, not only the header: the season
+     posters, episodes, cast and the rest start where the Play button starts, and end the same distance from the right edge. */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] {
+    padding-inline: 2.5rem !important;
+  }
+  /* The app lets a row run on into the page's right padding (2.5rem); the wider page gap above had changed that (see the top bar section), so it is put back
+     here, which makes the rows end exactly at the card's right edge */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] .lg\:-me-10 {
+    margin-inline-end: -2.5rem !important;
+  }
+  /* Rows (seasons, episodes, cast, similar titles) are clipped at the card's left edge, like on the right, instead of just beside the first card:
+     a row scrolled sideways slides out at the card's edge. The first card stays where it is. */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
+    margin-inline-start: -2.5rem !important;
+    padding-inline-start: calc(2.5rem - 0.375rem) !important;
+  }
+  /* The line over the trailer ("Playing ...", "Scroll up for playback controls") sits inside the card, not on its edge */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] {
+    padding-inline-start: 2.5rem;
+    /* measured from the card's top edge (the line is placed from the top of the page, which starts higher than the card) */
+    padding-top: calc(var(--item-card-top) - var(--top-bar, 4.875rem) + 2.5rem);
+  }
+  /* The still image */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'] {
+    /* the title page itself is narrowed (rule above), and the card fills it */
+    inset-inline: 0;
+    top: calc(var(--item-card-top) - var(--top-bar, 0px));
+    height: var(--item-card-height);
+    border-radius: var(--item-card-radius);
+    -webkit-mask-image: var(--item-card-fade) !important;
+    mask-image: var(--item-card-fade) !important;
+    -webkit-mask-composite: source-over !important;
+    mask-composite: add !important;
+  }
+  /* The same hairline edge as the Home hero card; it fades out with the picture along the bottom */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop']::after,
+  html[data-nav='top']:not([data-tv]) [data-ui='item-trailer']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--hero-edge);
+    border-radius: var(--item-card-radius);
+    pointer-events: none;
+    -webkit-mask-image: var(--item-card-fade);
+    mask-image: var(--item-card-fade);
+  }
+  /* Fullscreen playback: the app fades its own wrappers out; hide the card's shade and edge too */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-trailer']:has(> :first-child.opacity-0)::before,
+  html[data-nav='top']:not([data-tv]) [data-ui='item-trailer']:has(> :first-child.opacity-0)::after {
+    display: none;
+  }
+  /* The trailer: the same box */
+  html[data-nav='top']:not([data-tv]) [data-ui='item-trailer'] {
+    position: absolute;
+    inset: var(--item-card-top) var(--item-card-inset) auto;
+    height: var(--item-card-height);
+  }
+  html[data-nav='top']:not([data-tv]) [data-ui='item-trailer']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--item-card-radius);
+    background: var(--item-card-shade);
+    -webkit-mask-image: var(--item-card-fade);
+    mask-image: var(--item-card-fade);
+  }
+  /* The hole the trailer shows through (desktop app): same card shape, fading back into the page along the bottom */
+  html[data-nav='top'][data-video-hole]:not([data-tv]) [data-ui='page-background'] {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.58%27%20stop-color%3D%27%23000%27/%3E%3Cstop%20offset%3D%270.632%27%20stop-color%3D%27%230a0a0a%27/%3E%3Cstop%20offset%3D%270.685%27%20stop-color%3D%27%23272727%27/%3E%3Cstop%20offset%3D%270.738%27%20stop-color%3D%27%23505050%27/%3E%3Cstop%20offset%3D%270.790%27%20stop-color%3D%27%237f7f7f%27/%3E%3Cstop%20offset%3D%270.843%27%20stop-color%3D%27%23aeaeae%27/%3E%3Cstop%20offset%3D%270.895%27%20stop-color%3D%27%23d7d7d7%27/%3E%3Cstop%20offset%3D%270.948%27%20stop-color%3D%27%23f4f4f4%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27/%3E%3C/linearGradient%3E%3Cmask%20id%3D%27m%27%20maskUnits%3D%27userSpaceOnUse%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23fff%27/%3E%3Crect%20style%3D%27x%3A6rem%3By%3A8rem%3Bwidth%3Acalc%28100%25%20-%2012rem%29%3Bheight%3A88%25%3Brx%3A1.5rem%3Bry%3A1.5rem%27%20fill%3D%27url%28%23g%29%27/%3E%3C/mask%3E%3C/defs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23000%27%20mask%3D%27url%28%23m%29%27/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.58%27%20stop-color%3D%27%23000%27/%3E%3Cstop%20offset%3D%270.632%27%20stop-color%3D%27%230a0a0a%27/%3E%3Cstop%20offset%3D%270.685%27%20stop-color%3D%27%23272727%27/%3E%3Cstop%20offset%3D%270.738%27%20stop-color%3D%27%23505050%27/%3E%3Cstop%20offset%3D%270.790%27%20stop-color%3D%27%237f7f7f%27/%3E%3Cstop%20offset%3D%270.843%27%20stop-color%3D%27%23aeaeae%27/%3E%3Cstop%20offset%3D%270.895%27%20stop-color%3D%27%23d7d7d7%27/%3E%3Cstop%20offset%3D%270.948%27%20stop-color%3D%27%23f4f4f4%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27/%3E%3C/linearGradient%3E%3Cmask%20id%3D%27m%27%20maskUnits%3D%27userSpaceOnUse%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23fff%27/%3E%3Crect%20style%3D%27x%3A6rem%3By%3A8rem%3Bwidth%3Acalc%28100%25%20-%2012rem%29%3Bheight%3A88%25%3Brx%3A1.5rem%3Bry%3A1.5rem%27%20fill%3D%27url%28%23g%29%27/%3E%3C/mask%3E%3C/defs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23000%27%20mask%3D%27url%28%23m%29%27/%3E%3C/svg%3E") !important;
+    -webkit-mask-size: 100% 100% !important;
+    mask-size: 100% 100% !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+  }
+  /* The trailer as a plain video (browsers): same shape and fade */
+  html[data-nav='top']:not([data-tv]) [data-ui='trailer-preview-video']:not([class*='inset-0']) {
+    -webkit-mask-image: var(--item-card-fade) !important;
+    mask-image: var(--item-card-fade) !important;
+    clip-path: inset(0 round var(--item-card-radius) var(--item-card-radius) 0 0) !important;
+  }
+}
+
 /* Title page: no poster (Netflix shows the backdrop only), stronger left shade and text shadow so the synopsis stays readable */
 [data-ui='item-poster'] {
   display: none !important;
 }
 [data-ui='item-backdrop-shade'][data-name='side'] {
-  background-image: linear-gradient(to right, var(--background) 28%, transparent 80%);
+  background-image: var(--item-card-shade);
 }
 :is([data-ui='overview'], [data-ui='item-meta']) {
   color: #e5e5e5;
@@ -869,6 +1085,10 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   /* Hero as an inset rounded card, like the new Netflix home: it starts below the top bar, lines up with the rows,
      and the first row follows after a small gap */
   [data-page='home'] [data-ui='hero'] {
+    /* The dim behind the card: a soft dark halo that fades out around it. A shadow is only drawn outside the element's box, so the card itself
+       (including its see-through left side) is not darkened, and it follows the card's rounded corners. It is bounded (no huge spread), so nothing
+       cuts off when scrolling and the hover animation only repaints the area near the card. */
+    --hero-dim-shadow: 0 0 var(--home-dim-reach) calc(var(--home-dim-reach) / 3) rgb(0 0 0 / var(--home-dim));
     --hero-card-h: max(24rem, min(calc(var(--hero-height, 30rem) * var(--hero-card-scale)), calc(100vh - 5.5rem - var(--hero-top-gap) - var(--row-peek))));
   }
   /* The card only exists for the rotating hero (it has no data-follow attribute); both "Follow" modes keep the app's own plain hero */
@@ -878,10 +1098,14 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     width: auto !important;
     height: var(--hero-card-h) !important;
     border-radius: 1.5rem;
-    box-shadow: 0 0 0 1px var(--hero-edge), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+    /* same number of layers as the hover shadow below (transparent placeholders for the glow), so the transition fades each layer into its own partner */
+    box-shadow: 0 0 0 1px var(--hero-edge), 0 0 0 0 transparent, 0 0 0 0 transparent, 0 24px 48px -12px rgb(0 0 0 / 0.8), var(--hero-dim-shadow);
   }
+  /* z-index: the dim above is the card's shadow, and a positioned card paints over plain content that comes after it; the rows sit above it */
   [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
     margin-top: 1.5rem;
+    position: relative;
+    z-index: 1;
   }
   /* Artwork box sized from the card's own height (the app sizes it as 2.6x its hero height, which crops a taller card's picture top and bottom) */
   [data-page='home'] [data-ui='backdrop-frame'] {
@@ -925,7 +1149,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: rgb(229 229 229);
+    color: rgb(247 247 247);
     transition: color 0.2s ease;
   }
   html:not([data-tv]) [data-page='home'] [data-ui='media-row']:hover [data-ui='media-row-title'] {
@@ -955,21 +1179,36 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     font-weight: 800;
     text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
   }
-  :is([data-ui='hero-logo'], [data-ui='item-logo']) {
+  [data-ui='hero-logo'] {
     max-height: 9rem !important;
     max-width: min(30rem, 75%) !important;
   }
+  /* Title page logo: a fixed box with the picture sitting at its bottom-left, so the facts line, description and buttons start at the same
+     height on every title (logos come in all shapes, and a short wide one would otherwise pull everything up). The box is --item-logo-height tall. */
+  [data-ui='item-logo'] {
+    height: var(--item-logo-height) !important;
+    width: min(var(--item-logo-width), 75%) !important;
+    max-height: none !important;
+    max-width: none !important;
+    object-fit: contain;
+    object-position: left bottom;
+  }
+  /* The hero's own logo is bigger than the title page's */
+  [data-page='home'] [data-ui='hero-logo'] {
+    max-height: var(--hero-logo-height) !important;
+    max-width: min(var(--hero-logo-width), 80%) !important;
+  }
   [data-ui='hero-overview'] {
-    max-width: 44rem;
+    max-width: 48rem;
     -webkit-line-clamp: 4;
     line-clamp: 4;
-    font-size: 1.0625rem;
-    font-weight: 500;
-    color: #fff;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: #fff !important; /* !important: the app's own text colour utility is dimmer and would win */
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
   }
   [data-ui='hero-meta'] {
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 600;
     color: rgb(255 255 255 / 0.78);
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
@@ -1018,7 +1257,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) {
     scale: var(--hero-lift);
-    box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+    box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8), var(--hero-dim-shadow);
   }
   /* The description is always clamped to 4 lines; its height is what changes, so it can animate */
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
@@ -1291,10 +1530,10 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 
   html:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-pages'] [data-name='search'] {
     position: absolute;
-    inset-inline-end: calc(var(--page-gutter) + 8rem);
+    inset-inline-end: calc(var(--page-gutter) + var(--search-offset));
   }
   html[data-window-buttons]:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-pages'] [data-name='search'] {
-    inset-inline-end: calc(var(--page-gutter) + 8rem + var(--window-buttons-room));
+    inset-inline-end: calc(var(--page-gutter) + var(--search-offset) + var(--window-buttons-room));
   }
   html:not([data-tv]) [data-ui='top-tabs']:not([data-style='pill']) [data-ui='top-tabs-end'] {
     padding-inline-start: 3rem;
