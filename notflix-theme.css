@@ -35,9 +35,12 @@
   --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
   --progress-inset: 20%;        /* Resume bar: space between the bar's ends and the card's sides (Netflix's bar is about 60% of the width) */
   --progress-gap: 0.25rem;      /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.3rem */
-  --page-gutter: 4.5rem;        /* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
+  --page-gutter: clamp(1.5rem, 1.5rem + (100vw - 1024px) * 0.0625, 4.5rem);/* Desktop with the top bar: space left and right of the page, so the hero card, rows and top bar all share the same edges (the app's own is 2.5rem) */
   --hero-art-ratio: 1.85;       /* Home (desktop): hero artwork width / height. 1.78 shows a 16:9 picture uncropped; higher = wider but crops top and bottom (the app's own is about 2.1) */
   --hero-card-scale: 2;         /* Home (desktop): hero card height as a multiple of the app's own hero height; the fit cap below wins when the window is short */
+  --hero-text-share: 55%;       /* Home (desktop): the most of the hero card's width the text column (logo, description) takes, so it narrows with the card; it is also capped at 48rem */
+  --hero-shade: 0.6;             /* Home (desktop): darkness of the shade behind the hero text, at the card's left edge (0 = none, 1 = black). It has a fixed width and fades out toward the picture */
+  --hero-shade-width: 34rem;     /* Home (desktop): width of that shade, whatever the card's width; the picture is only covered this far */
   --hero-fade: 30rem;           /* Home (desktop): length of the blend between the empty left side and the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home (desktop): hairline around the hero card so it stands out from the page background; transparent to remove */
   --hero-logo-height: 10.5rem;  /* Home (desktop): tallest the hero's title logo gets */
@@ -63,13 +66,15 @@
   --open-panel-height: 7.25rem;   /* Room reserved under an opened card for its description panel */
   --open-panel-offset: 0.5rem;    /* Gap between an opened poster and its description, so the glow shows */
   --open-shade: 0.35;             /* Slid-out card: strength of the dark shade over the bottom of the picture (1 = the app's own, 0 = none) */
-  --modal-width: 85rem;           /* Title page pop-up (desktop): width of the panel. It keeps this width until the window has no room left beside it (1rem each side), and only then narrows */
+  --modal-width: 85rem;           /* Title page pop-up (desktop): width of the panel. It keeps this width until the window has no room left beside it (--modal-gap-x each side), and only then narrows */
+  --modal-fade: 25%;              /* Title page pop-up (desktop): how much of the picture's bottom fades into the page background (0% = a hard edge, 40% = a long soft fade). Short keeps the background colour from showing over the trailer */
+  --modal-bg-dim: 0.7;            /* Title page pop-up (desktop): how bright the page background is inside the panel (1 = as the app has it, 0.5 = half as bright, 0 = black). Only the background is dimmed, not a playing trailer */
   --modal-lift: 2.5rem;           /* Title page pop-up (desktop): how far the panel is raised from just under the top bar (0 = where it was before 1.8.0's last changes; the panel's top is then 0.5rem under the bar) */
+  --modal-gap-x: 1.5rem;           /* Title page pop-up (desktop): space kept free left and right of the panel before it starts to narrow with the window */
   --modal-bottom-gap: 2rem;       /* Title page pop-up (desktop): space under the panel's rounded bottom, when you have scrolled to the end */
   --modal-overview-lines: 4;      /* Title page pop-up (desktop): lines of the description shown before its "More" button */
   --modal-blur: 6px;              /* Title page pop-up (desktop): blur of the page behind (Netflix only darkens it: 0px) */
   --modal-dim: 0.35;              /* Title page pop-up (desktop): brightness of the page behind (1 = not darkened, 0 = black) */
-  --modal-bg: #181818;            /* Title page pop-up (desktop): colour of the panel */
   --modal-pad: 3rem;              /* Title page pop-up (desktop): space between the panel's sides and its contents */
   --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
   --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
@@ -613,7 +618,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   flex-wrap: wrap !important;
 }
 /* Desktop: let the button row run past the synopsis width so the IMDb/TMDB/Trakt icons stay on the same line as the buttons */
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   [data-ui='item-actions'] {
     width: max-content;
     max-width: 100%;
@@ -666,8 +671,9 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 
 /* Title page buttons like Netflix's (desktop): Play is a solid white box with slightly rounded corners, the round buttons are dark discs with a
    thin translucent ring that turns white on hover, and Trailer (which Netflix doesn't have) is a translucent grey box like the hero's More info.
-   Every plain icon action is made round (including start over and the movie download button); the rating star's wrapper and the labelled Play and Trailer are left to their own rules. */
-@media (hover: hover) and (min-width: 1024px) {
+   Every plain icon action is made round (including start over and the movie download button); the rating star's wrapper and the labelled Play and Trailer are left to their own rules.
+   The same look is used on a phone, in the web app's narrow window and in the phone app (where touch has no hover, so the hover gate is dropped under 640px). */
+@media (hover: hover) and (min-width: 640px), (max-width: 639.98px) {
   [data-ui='item-actions'] {
     column-gap: 0.5rem;
   }
@@ -733,7 +739,23 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   }
 }
 
-/* "..." button (desktop with a pointer): the less-used buttons fold into one "..." button and slide out when it is pressed. They stay out while the
+/* The phone app's labelled row (Trailer, Watched, Favourite, More) and its "More" sheet: the same dark discs, with the labels under them as the app draws them */
+@media (max-width: 639.98px) {
+  html:not([data-tv]) :is([data-ui='item-quick-actions'], [data-name='item-more']) [data-ui='item-action'] {
+    width: var(--item-button-size);
+    height: var(--item-button-size);
+    padding: 0;
+    border: 2px solid var(--item-button-ring);
+    border-radius: 9999px;
+    background: var(--item-button-fill);
+    color: #fff;
+  }
+  html:not([data-tv]) :is([data-ui='item-quick-actions'], [data-name='item-more']) [data-ui='item-action'][data-active] {
+    color: inherit;
+  }
+}
+
+/* "..." button (any window with a pointer, phone width too; the phone app has its own "More" sheet): the less-used buttons fold into one "..." button and slide out when it is pressed. They stay out while the
    pointer is on the button row or one of their menus is open, and fold away again after the pointer leaves. Hovering alone does not open the group.
    Favourite, Watched, Rating and a dropped show stay in view. Titles without a Watch together button (collections) are left as they are.
 
@@ -744,7 +766,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   from { --more: 0; }
   to { --more: 1; }
 }
-@media (hover: hover) and (min-width: 1024px) {
+@media (hover: hover) {
   [data-ui='item-actions']:has(> [data-name='party']) {
     --more: 0;
   }
@@ -853,7 +875,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   :is([data-ui='item-logo'], [data-ui='item-title'], [data-ui='item-name']) + [data-ui='item-meta'] {
     margin-top: calc(2rem + var(--item-tagline-room)) !important;
   }
@@ -865,7 +887,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
    The trailer plays in a hole in the page background that the app draws itself, with its own fade (bottom and left halves) which can't be
    tuned, so the hole's shape is replaced below by one that matches the card. That shape is an image and can't read the variables:
    it repeats 4.5rem (sides: --page-gutter + --item-page-inset), 6.5rem (top: 5.5rem + --hero-top-gap + --item-page-inset), 88% (height), 1.5rem (corners) and the fade (solid to 58%, then eased out to the bottom). Change them there too. */
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   html:not([data-tv]) {
     --item-card-inset: calc(var(--page-gutter) + var(--item-page-inset));   /* distance from the window edge, both sides */
     --item-card-top: calc(5.5rem + var(--hero-top-gap) + var(--item-page-inset));   /* distance from the window's top edge: the Home hero card's top, plus the same extra distance the card has from the sides compared with Home (--item-page-inset), so the card sits inside Home's card by the same amount on the top as on the left */
@@ -1022,7 +1044,14 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
    Episodes look like Netflix's only with Settings -> Browsing -> Episodes -> Episode layout set to List.
    Delete this section to get the full title page back. */
 
-@media (min-width: 1024px) {
+@property --hole-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --hole-gap { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes notflix-hole-top { from { --hole-top: var(--modal-top); } to { --hole-top: 0px; } }
+@keyframes notflix-hole-gap { from { --hole-gap: 0px; } to { --hole-gap: var(--modal-bottom-gap); } }
+
+@media (min-width: 640px) {
+  html[data-nav='top']:not([data-tv]) { --modal-fade-mask: linear-gradient(to bottom, #000 calc(100% - var(--modal-fade)), rgb(0 0 0 / 0.972) calc(100% - var(--modal-fade) * 0.90), rgb(0 0 0 / 0.896) calc(100% - var(--modal-fade) * 0.80), rgb(0 0 0 / 0.784) calc(100% - var(--modal-fade) * 0.70), rgb(0 0 0 / 0.648) calc(100% - var(--modal-fade) * 0.60), rgb(0 0 0 / 0.500) calc(100% - var(--modal-fade) * 0.50), rgb(0 0 0 / 0.352) calc(100% - var(--modal-fade) * 0.40), rgb(0 0 0 / 0.216) calc(100% - var(--modal-fade) * 0.30), rgb(0 0 0 / 0.104) calc(100% - var(--modal-fade) * 0.20), rgb(0 0 0 / 0.028) calc(100% - var(--modal-fade) * 0.10), transparent 100%); }
+
   html[data-nav='top']:not([data-tv]) { --modal-top-gap: calc(0.5rem - var(--modal-lift)); } /* from the bottom of the top bar; negative = raised into it */
 
   /* The page you came from */
@@ -1037,6 +1066,17 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     overflow: hidden;
     pointer-events: none;
     filter: blur(var(--modal-blur)) brightness(var(--modal-dim));
+    /* The panel is see-through, so the page you came from is cut out behind it and the page background shows there instead. The cut follows the panel as
+       the page scrolls (--hole-top rises to the window's top edge as the panel does; --hole-gap brings the bottom up to the panel's end), by scroll-driven
+       animation; where that is not supported the cut stays where the panel starts. */
+    --modal-w: min(var(--modal-width), 100vw - var(--modal-gap-x) * 2);
+    --hole-top: var(--modal-top);
+    --hole-gap: 0px;
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) var(--hole-top), calc(50% - var(--modal-w) / 2) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2) var(--hole-top), calc(50% - var(--modal-w) / 2) var(--hole-top), 0 0);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), 0 0);
+    animation: notflix-hole-top linear both, notflix-hole-gap linear both;
+    animation-timeline: scroll(root), scroll(root);
+    animation-range: 0px var(--modal-top), calc(100% - var(--modal-bottom-gap)) 100%;
   }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs'] {
     filter: brightness(var(--modal-dim));
@@ -1044,7 +1084,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]):has([data-ui='item-page']:not([data-type='BoxSet'])) {
     position: relative;
     z-index: 1;
-    padding-inline: 1rem !important;
+    padding-inline: var(--modal-gap-x) !important;
   }
 
   /* The panel. Its width is what the picture and logo sizes below are measured against (cqw) */
@@ -1055,10 +1095,14 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     margin: var(--modal-top-gap) auto var(--modal-bottom-gap);
     overflow: clip;
     border-radius: 0.625rem;
-    background: var(--modal-bg);
+    background: transparent; /* see-through: the page background (or the artwork wash) shows, the colour the Home card fades into */
     box-shadow: 0 0.5rem 3rem rgb(0 0 0 / 0.75);
     --item-logo-height: 11cqw;
     --item-logo-width: 45cqw;
+  }
+  /* The page background (its artwork wash too) is dimmed while the pop-up is open, which is what darkens the panel: it is see-through. The trailer is not dimmed */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='page-background'] {
+    filter: brightness(var(--modal-bg-dim));
   }
   /* The panel's colour below the picture's middle, also the fade over the bottom of a playing trailer (this replaces the card's dark halo) */
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])::before {
@@ -1070,7 +1114,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     border-radius: 0;
     box-shadow: none;
     pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--modal-bg) calc(56.25cqw * 0.4 - 1px));
+    background: none;
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -1080,8 +1124,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     inset: 0 0 auto;
     height: 56.25cqw;
     border-radius: 0;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
+    -webkit-mask-image: var(--modal-fade-mask) !important;
+    mask-image: var(--modal-fade-mask) !important;
   }
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop']::after {
     content: none;
@@ -1095,9 +1139,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   }
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop-shade'][data-name='bottom'] {
     height: 55%;
-    background: linear-gradient(to top, var(--modal-bg), transparent);
-    -webkit-mask-image: none;
-    mask-image: none;
+    display: none;
   }
 
   /* Body: one column. Order: header, episodes, similar titles, cast and crew, details */
@@ -1163,15 +1205,24 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     display: none;
   }
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-tagline'] {
-    grid-row: 6;
-    height: auto;
-    margin-bottom: 0.5rem !important;
-    line-height: 1.5;
-    white-space: normal;
+    /* Under the logo, in the room the logo and the buttons make between them */
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: start;
+    height: var(--item-tagline-room);
+    margin-top: 0.25rem !important;
+    line-height: var(--item-tagline-room);
+    white-space: nowrap;
     font-style: italic;
     font-size: 1rem;
-    color: rgb(255 255 255 / 0.75);
-    text-shadow: none;
+    color: rgb(255 255 255 / 0.85);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  }
+  /* With a tagline the logo moves up by its room and the buttons down by it, so the buttons stay where they were */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header']:has([data-ui='item-tagline']) :is([data-ui='item-logo'], [data-ui='item-title']) {
+    margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size) - var(--item-tagline-room)) !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header']:has([data-ui='item-tagline']) [data-ui='item-actions'] {
+    margin-top: calc(1.25rem + var(--item-tagline-room)) !important;
   }
 
   /* Facts, next airing, description */
@@ -1272,7 +1323,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     display: flex !important;
   }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] {
-    --modal-side: calc((100% - min(var(--modal-width), 100% - 2rem)) / 2); /* space beside the panel */
+    --modal-side: calc((100% - min(var(--modal-width), 100% - var(--modal-gap-x) * 2)) / 2); /* space beside the panel */
     visibility: visible;
     position: fixed;
     top: 0;
@@ -1313,7 +1364,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) { --modal-top: calc(5.5rem + 1px - var(--modal-lift)); }
   html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='pill']) { --modal-top: calc(6.25rem + 2px - var(--modal-lift)); }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer'] {
-    --modal-w: min(var(--modal-width), 100% - 2rem);
+    --modal-w: min(var(--modal-width), 100% - var(--modal-gap-x) * 2);
     position: absolute;
     inset: var(--modal-top) auto auto calc((100% - var(--modal-w)) / 2);
     width: var(--modal-w);
@@ -1328,34 +1379,31 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-video']:not([class*='inset-0']),
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-embed'] {
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
+    -webkit-mask-image: var(--modal-fade-mask) !important;
+    mask-image: var(--modal-fade-mask) !important;
     clip-path: inset(0 round 0.625rem 0.625rem 0 0) !important;
   }
   html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']):has([data-ui='item-backdrop'].opacity-0) {
     background: transparent;
   }
   /* Desktop app: the app cuts the hole its video shows through with a fade along the hole's left and bottom, which would show as a colour shade at the
-     left of the picture. Here the hole is the plain picture rectangle (the panel's own fade covers the bottom of the video) */
+     left of the picture. Here the hole is the plain picture rectangle with rounded top corners (the panel's own fade covers the bottom of the video). The two corner
+     layers put the page background back over the corners outside the rounding */
   html[data-nav='top'][data-video-hole]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='page-background'] {
-    --modal-w: min(var(--modal-width), 100vw - 2rem);
-    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0) !important;
-    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0) !important;
-    -webkit-mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16) !important;
-    mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16) !important;
-    -webkit-mask-position: 0 0, 50% var(--modal-top) !important;
-    mask-position: 0 0, 50% var(--modal-top) !important;
+    --modal-w: min(var(--modal-width), 100vw - var(--modal-gap-x) * 2);
+    --modal-mask-image: linear-gradient(#000 0 0), var(--modal-fade-mask), radial-gradient(circle 0.625rem at 100% 100%, transparent calc(0.625rem - 0.5px), #000 0.625rem), radial-gradient(circle 0.625rem at 0 100%, transparent calc(0.625rem - 0.5px), #000 0.625rem);
+    --modal-mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16), 0.625rem 0.625rem, 0.625rem 0.625rem;
+    --modal-mask-position: 0 0, 50% var(--modal-top), calc(50% - (var(--modal-w) - 0.625rem) / 2) var(--modal-top), calc(50% + (var(--modal-w) - 0.625rem) / 2) var(--modal-top);
+    -webkit-mask-image: var(--modal-mask-image) !important;
+    mask-image: var(--modal-mask-image) !important;
+    -webkit-mask-size: var(--modal-mask-size) !important;
+    mask-size: var(--modal-mask-size) !important;
+    -webkit-mask-position: var(--modal-mask-position) !important;
+    mask-position: var(--modal-mask-position) !important;
     -webkit-mask-repeat: no-repeat !important;
     mask-repeat: no-repeat !important;
     -webkit-mask-composite: xor !important;
     mask-composite: exclude !important;
-  }
-  /* The page behind would cover the trailer. It stays as it is, blur and all: only the picture's rectangle, which the panel covers,
-     is cut out of it. (The page is moved up by how far you had scrolled, so the cut is moved down by the same) */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'].opacity-0) [data-page][inert][data-back-to] {
-    --modal-w: min(var(--modal-width), 100vw - 2rem);
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--modal-top)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top)), 0 0);
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), 0 0);
   }
 
   /* The "Playing ..." line over the top of the picture: what is playing at the left, and at the right a round full screen button with the app's
@@ -1657,6 +1705,61 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
 
 /* ── Home (desktop): bigger rows, Netflix look ────────────────────────── */
 
+
+/* Title page pop-up at tablet width (640 to 1023px). It is the same pop-up; with no top bar here, the panel starts at the same distance from the window's top
+   (clear of the window buttons) instead of counting from under the bar, and the page's own top-bar room is zero. Closing: there is no Back button on this
+   layout for the strips beside the panel to use, so go back with the app's own gesture, bottom bar or keys. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  html[data-nav='top'][data-nav][data-nav][data-nav]:not([data-tv]) { --modal-top: calc(6rem - var(--modal-lift)); --modal-top-gap: calc(6rem - var(--modal-lift)); }
+  html:not([data-tv]) { --item-card-top: calc(0.625rem + var(--hero-top-gap) + var(--item-page-inset)); }
+  html:not([data-tv]) [data-page='item'] { --top-bar: 0px; }
+  /* The details use the whole width (desktop keeps them in the left two thirds), so the ratings stay on one line; the logo is larger; the text sits a little higher */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) {
+    --item-logo-height: 16cqw;
+    --item-logo-width: 60cqw;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-actions'] {
+    margin-bottom: calc(3cqw + 0.5rem) !important;
+  }
+  /* With so little room beside the panel, the blurred page behind would only show as leftover slivers: the page background is shown there instead */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-page][inert][data-back-to] {
+    visibility: hidden !important;
+  }
+  /* The IMDb, TMDB and Trakt links stay at the right end of the buttons' line but no longer take any room in it (so they never wrap onto a line of their own),
+     and they are hidden when the panel is too narrow for both, or while the "..." area is pressed open and its buttons fill the line */
+  [data-ui='item-actions'] {
+    position: relative;
+  }
+  [data-ui='item-actions'] > div:last-child {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    height: var(--item-button-size);
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+    /* they come back only after the folding buttons have folded (a 0.4s wait and a 0.2s fold), then fade in */
+    transition: opacity 0.2s linear 0.6s, visibility 0s linear 0.6s;
+  }
+  @container (max-width: 40rem) {
+    [data-ui='item-actions'] > div:last-child {
+      display: none;
+    }
+  }
+  @container (max-width: 60rem) {
+    @container style(--more: 1) {
+      [data-ui='item-actions'] > div:last-child {
+        visibility: hidden;
+        opacity: 0;
+        transition: none; /* and they go at once when the buttons open */
+      }
+    }
+  }
+}
+
 @media (hover: hover) and (min-width: 1024px) {
   /* Slid-out cards use the same corner radius as the posters */
   html:not([data-tv]) [data-page='home'] {
@@ -1690,11 +1793,17 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     --hero-card-h: max(24rem, min(calc(var(--hero-height, 30rem) * var(--hero-card-scale)), calc(100vh - 5.5rem - var(--hero-top-gap) - var(--row-peek))));
   }
   /* The card only exists for the rotating hero (it has no data-follow attribute); both "Follow" modes keep the app's own plain hero */
+  /* (the hero's parent is a width container, so the card's height can be worked out from the room it has) */
+  :is([data-page='home'], [data-page='home'] *):has(> [data-ui='hero']:not([data-follow])) {
+    container-type: inline-size;
+  }
   [data-page='home'] [data-ui='hero']:not([data-follow]) {
     margin-top: var(--hero-top-gap) !important;
     margin-inline: 0 var(--page-gutter) !important;
     width: auto !important;
-    height: var(--hero-card-h) !important;
+    /* The card is as tall as --hero-card-h allows, but never taller than the picture's own shape (--hero-art-ratio): once the window is so narrow that the
+       picture fills the card's whole width, the card gets lower with the width instead, so the picture is not cropped (the fade at the picture's left edge stays as it is). The 20rem keeps room for the text. */
+    height: min(var(--hero-card-h), max(20rem, calc((100cqw - var(--page-gutter)) / var(--hero-art-ratio)))) !important;
     border-radius: 1.5rem;
     /* same number of layers as the hover shadow below (transparent placeholders for the glow), so the transition fades each layer into its own partner */
     box-shadow: 0 0 0 1px var(--hero-edge), 0 0 0 0 transparent, 0 0 0 0 transparent, 0 24px 48px -12px rgb(0 0 0 / 0.8), var(--hero-dim-shadow);
@@ -1715,6 +1824,7 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     mask-image: var(--hero-mask);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+    max-width: min(48rem, var(--hero-text-share)) !important;
     inset-inline-start: 0 !important;
     padding-inline-start: 2.5rem !important;
     padding-bottom: 2.5rem !important;
@@ -1727,8 +1837,17 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     background: rgb(0 0 0 / 0.5);
   }
   /* No dark shades over the picture: no left, bottom or top darkening (also drops the app's 2px edge mask on the artwork layer) */
-  [data-page='home'] [data-ui='hero-shade'] {
+  [data-page='home'] [data-ui='hero-shade'][data-name='bottom'] {
     display: none !important;
+  }
+  /* The left shade stays, but at a fixed width (--hero-shade-width) and softer, so the description stays readable on a bright picture without darkening much of it */
+  [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-shade'][data-name='side'] {
+    inset: 0 auto 0 0;
+    width: var(--hero-shade-width);
+    max-width: 100%;
+    background: linear-gradient(to right, rgb(0 0 0 / calc(var(--hero-shade) * 1)), rgb(0 0 0 / calc(var(--hero-shade) * 0.94)) 12%, rgb(0 0 0 / calc(var(--hero-shade) * 0.78)) 28%, rgb(0 0 0 / calc(var(--hero-shade) * 0.55)) 46%, rgb(0 0 0 / calc(var(--hero-shade) * 0.3)) 64%, rgb(0 0 0 / calc(var(--hero-shade) * 0.12)) 82%, transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   [data-page='home'] [data-ui='hero-art'] {
     mask-image: none !important;
@@ -1857,13 +1976,17 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     scale: var(--hero-lift);
     box-shadow: 0 0 0 1px var(--card-glow-line), var(--card-glow), 0 24px 48px -12px rgb(0 0 0 / 0.8), var(--hero-dim-shadow);
   }
-  /* The description is always clamped to 4 lines; its height is what changes, so it can animate */
+  /* The description shows 2 lines, 4 on hover; its height is what changes, so it can animate */
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
     max-height: 2lh;
+    -webkit-line-clamp: 2; /* two lines at rest, with "..." where the text is cut; four while the card is hovered */
+    line-clamp: 2;
     transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) [data-ui='hero-overview'] {
     max-height: 4lh;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-page='home'] [data-ui='hero']:not([data-follow]):is(:hover, :focus-within) {
@@ -1875,6 +1998,210 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   }
 }
 
+
+/* ── Home and title page on narrower windows (tablet and phone layouts, under 1024px) ─────────────────────
+   Under 1024px the app switches layout (bottom bar instead of the top bar; under 640px the hero text is centred). The sections above are
+   desktop only, so this one gives the narrower layouts the same look: the hero as an inset rounded card with the same buttons and text,
+   Netflix-style rows, and the white Play button on the title page. The app's own dark shade stays on the hero here, because on a narrow
+   window the text sits over the picture. Delete this section to get the app's own narrow layout back. */
+@media (max-width: 1023.98px) {
+  html:not([data-tv]) [data-page='home'] :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) {
+    border-radius: var(--home-card-radius);
+  }
+
+  /* Hero card */
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) {
+    margin: 0.75rem 1rem 0 !important;
+    width: auto !important;
+    border-radius: 1.25rem;
+    box-shadow: 0 0 0 1px var(--hero-edge), 0 18px 36px -12px rgb(0 0 0 / 0.8);
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
+    margin-top: 1.25rem;
+    position: relative;
+    z-index: 1;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+    padding-inline: 1.25rem !important;
+    padding-bottom: 2.75rem !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero-dots'] {
+    padding: 0.4rem 0.65rem;
+  }
+
+  /* Hero text */
+  html:not([data-tv]) [data-ui='hero-title'] {
+    font-weight: 800;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  }
+  html:not([data-tv]) [data-ui='hero-overview'] {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff !important;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.85), 0 0 18px rgb(0 0 0 / 0.6);
+  }
+  html:not([data-tv]) [data-ui='hero-meta'] {
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.85);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+  }
+
+  /* Buttons: Play solid white, More info translucent grey; Play on the title page the same white */
+  html:not([data-tv]) [data-ui='hero-action'] {
+    height: 2.75rem;
+    font-weight: 600;
+    border-radius: 9999px;
+  }
+  html:not([data-tv]) [data-ui='hero-action']:not([data-name='info']) {
+    background: #fff;
+    color: #000;
+  }
+  html:not([data-tv]) [data-ui='hero-action']:not([data-name='info']):active {
+    background: rgb(255 255 255 / 0.75);
+  }
+  html:not([data-tv]) [data-ui='hero-action'][data-name='info'] {
+    background: rgb(109 109 110 / 0.7);
+    border-color: transparent;
+    color: #fff;
+  }
+  html:not([data-tv]) [data-ui='hero-action'][data-name='info']:active {
+    background: rgb(109 109 110 / 0.5);
+  }
+  html:not([data-tv]) [data-ui='hero-actions'] {
+    margin-top: 1.25rem !important;
+  }
+
+  /* Rows */
+  html:not([data-tv]) [data-page='home'] [data-ui='media-row-title'] {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: rgb(247 247 247);
+  }
+
+  /* Tablet width (640 to 1023px), like Netflix on the web: text left, a narrower column so the description does not run across the whole picture */
+  @media (min-width: 640px) {
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-dots'] {
+      border-radius: 9999px;
+      background: rgb(0 0 0 / 0.5);
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+      max-width: min(60%, 36rem) !important;
+    }
+    /* The same shade as on desktop: no bottom darkening, one left shade of fixed width (--hero-shade-width, --hero-shade) behind the text */
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-shade'][data-name='bottom'] {
+      display: none !important;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-shade'][data-name='side'] {
+      inset: 0 auto 0 0;
+      width: var(--hero-shade-width);
+      max-width: 100%;
+      background: linear-gradient(to right, rgb(0 0 0 / calc(var(--hero-shade) * 1)), rgb(0 0 0 / calc(var(--hero-shade) * 0.94)) 12%, rgb(0 0 0 / calc(var(--hero-shade) * 0.78)) 28%, rgb(0 0 0 / calc(var(--hero-shade) * 0.55)) 46%, rgb(0 0 0 / calc(var(--hero-shade) * 0.3)) 64%, rgb(0 0 0 / calc(var(--hero-shade) * 0.12)) 82%, transparent);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-art'] {
+      mask-image: none !important;
+    }
+  }
+
+  /* Phone width (under 640px), like the Netflix app: centred logo and genres, no description, a wide Play button, plain dots */
+  @media (max-width: 639.98px) {
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+      display: none;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+      padding-inline: 1.25rem !important;
+      padding-bottom: 3.25rem !important;
+    }
+    /* Play stretches across, More info stays the app's round icon button (the app gives it no word on a phone) */
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-actions'] {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+      width: 100%;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-action'][data-name='play'] {
+      flex: 1 1 auto;
+      height: 3rem;
+      justify-content: center;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-action'][data-name='info'] {
+      flex: none;
+      width: 3rem;
+      height: 3rem;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero-dots'] {
+      padding: 0;
+      background: none;
+      bottom: 1.25rem !important;
+    }
+  }
+}
+
+/* Title page on a phone (under 640px): its own layout is left as the app has it; the buttons (above) and the text get the look of the other modes. Tablet width uses the pop-up. */
+@media (max-width: 639.98px) {
+  html:not([data-tv]) [data-ui='item-action'][data-name='play']:active {
+    background: rgb(255 255 255 / 0.75);
+  }
+  /* No left shade over the trailer while it plays (the bottom one stays) */
+  html:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='item-trailer'] > div:first-child > div:first-child {
+    display: none;
+  }
+  html:not([data-tv]) [data-ui='item-page'] :is([data-ui='overview'], [data-ui='item-meta']) {
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8), 0 0 14px rgb(0 0 0 / 0.55);
+  }
+
+  /* Same order as the pop-up: header, episodes, More like this, cast and crew, details (the app puts More like this last) */
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] {
+    display: flex;
+    flex-direction: column;
+  }
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > * { order: 3; min-width: 0; }
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-ui='item-header'] { order: 0; }
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='episodes'] { order: 1; }
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > div:not([data-ui]) { order: 2; }
+  html:not([data-tv]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='details'] { order: 4; }
+
+  /* The phone app's "More" sheet: the IMDb, TMDB and Trakt links centred */
+  html:not([data-tv]) [data-name='item-more'] [data-ui='external-links'] {
+    justify-content: center;
+  }
+}
+
+/* Title page on a phone in a window with a mouse (the web app in a narrow window): the buttons in balanced rows, centred, and the external links centred
+   under them. (On a touch phone the app shows its own labelled row and "More" sheet instead.) */
+@media (max-width: 639.98px) and (pointer: fine) {
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions'] {
+    --row-w: 20rem; /* wide enough for Trailer, Favourite, Watched, a rated (wider) Rating button and the "...", so the "..." never drops to a line of its own */
+    --row-pad: max(0px, calc((100vw - 2rem - var(--row-w)) / 2));
+    justify-content: center;
+    padding-inline: var(--row-pad);
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions'] > div:has([data-name='play']) {
+    flex-basis: calc(100% + var(--row-pad) * 2);
+    margin-inline: calc(var(--row-pad) * -1);
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions-divider'] {
+    display: none;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions'] > div:last-child:not(:has([data-name='play'])) {
+    flex-basis: calc(100% + var(--row-pad) * 2);
+    margin: 0.5rem calc(var(--row-pad) * -1) 0;
+    display: flex;
+    justify-content: center;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions'] [data-ui='external-links'] {
+    justify-content: center;
+  }
+  /* The "..." stays on the first row beside the rating; once it is pressed open, the buttons it held come out on a second row (a full-width empty item between them forces the line break, and only exists while open) */
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-actions']:has(> [data-name='party'])::before {
+    content: '';
+    order: 11;
+    flex: 0 0 calc(100% * var(--more, 0));
+    height: 0;
+    margin: 0;
+  }
+}
 
 /* ── Home (TV) ────────────────────────────────────────────────────────── */
 
