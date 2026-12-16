@@ -8,7 +8,7 @@
      3. Focus and card glow  focus ring, glow, hover glare
      4. Rows and open cards  slid-out cards and their description panel
      5. Hover popup          Netflix-style popup: picture on top, dark info panel below
-     6. Item page            title page layout and action buttons
+     6. Item page            title page layout and action buttons, and the title page pop-up
      7. Player
      8. Favourites, Discover, Dropdowns
      9. Home (desktop, TV)   bigger rows, hero card, hero text and buttons (TV: hero only)
@@ -62,7 +62,15 @@
   --discover-count-width: 2rem;
   --open-panel-height: 7.25rem;   /* Room reserved under an opened card for its description panel */
   --open-panel-offset: 0.5rem;    /* Gap between an opened poster and its description, so the glow shows */
-  --open-scale-room: 0.75rem;     /* Room each side of a slid-out card for its hover enlargement: (card-grow - 1) / 2 of its width, about 12px at the current sizes */
+  --open-shade: 0.35;             /* Slid-out card: strength of the dark shade over the bottom of the picture (1 = the app's own, 0 = none) */
+  --modal-width: 85rem;           /* Title page pop-up (desktop): width of the panel. It keeps this width until the window has no room left beside it (1rem each side), and only then narrows */
+  --modal-lift: 2.5rem;           /* Title page pop-up (desktop): how far the panel is raised from just under the top bar (0 = where it was before 1.8.0's last changes; the panel's top is then 0.5rem under the bar) */
+  --modal-bottom-gap: 2rem;       /* Title page pop-up (desktop): space under the panel's rounded bottom, when you have scrolled to the end */
+  --modal-overview-lines: 4;      /* Title page pop-up (desktop): lines of the description shown before its "More" button */
+  --modal-blur: 6px;              /* Title page pop-up (desktop): blur of the page behind (Netflix only darkens it: 0px) */
+  --modal-dim: 0.35;              /* Title page pop-up (desktop): brightness of the page behind (1 = not darkened, 0 = black) */
+  --modal-bg: #181818;            /* Title page pop-up (desktop): colour of the panel */
+  --modal-pad: 3rem;              /* Title page pop-up (desktop): space between the panel's sides and its contents */
   --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
   --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
   --open-next-gap: 1.25rem;       /* Home: gap between an opened card's description and the next row's title */
@@ -73,7 +81,7 @@
   --preview-bar-room: 1.5rem;     /* Hover popup: extra panel height added on cards that have a resume bar: the gap above the bar (the bar's own height and the gap below it are taken out of this) */
   --preview-bar-bottom: 1.25rem;  /* Hover popup: gap between the resume bar and the bottom of the panel */
   --preview-time-room: 5.5rem;    /* Hover popup: room at the right end of the resume bar for the time left, like Netflix's "49 of 64m" (raise it if long times such as "1h 25m left" get cut) */
-  --item-button-size: 2.75rem;    /* Title page (desktop): height of Play and Trailer and the width and height of the round buttons */
+  --item-button-size: 2.5rem;     /* Title page (desktop): height of Play and Trailer and the width and height of the round buttons */
   --item-button-radius: 0.25rem;  /* Title page (desktop): corner radius of Play and Trailer (Netflix's is 4px); 9999px for pills */
   --item-button-ring: rgb(255 255 255 / 0.5); /* Title page (desktop): outline of the round buttons; turns white on hover */
   --item-button-fill: rgb(42 42 42 / 0.6);    /* Title page (desktop): fill of the round buttons */
@@ -355,10 +363,9 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   z-index: 3;
 }
 
-/* A slid-out card keeps the hover enlargement, which grows it ~9px into each neighbour:
-   the margin gives that room back so the visible gap stays the default */
+/* A slid-out card rises like the others and doesn't grow, so it keeps the normal gap. --open-gap-left / --open-gap-right add room if wanted. */
 [data-ui='media-row'] [data-ui='media-row-item'][data-open] {
-  margin-inline: calc(var(--open-scale-room) + var(--open-gap-left)) calc(var(--open-scale-room) + var(--open-gap-right));
+  margin-inline: var(--open-gap-left) var(--open-gap-right);
   transition: margin-inline-start 0.18s ease;
 }
 
@@ -415,13 +422,26 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   visibility: hidden;
 }
 
-/* The bottom shade is square: round it like the poster so the lower corners don't look sharper */
+/* A much lighter dark shade over the bottom of the slid-out picture (--open-shade), rounded like the picture; a shadow under the logo helps it read */
 [data-ui='media-row-item'][data-open] [data-ui='open-card'] div:has(> div > [data-ui^='card-preview-']) > div:first-child {
+  opacity: var(--open-shade);
   border-radius: var(--open-radius);
 }
-/* During a trailer the shade would darken the video: drop it, the panel has its own text shadow */
+/* During a trailer the shade would darken the video: drop it */
 [data-ui='media-row-item'][data-trailer] [data-ui='open-card'] div:has(> div > [data-ui^='card-preview-']) > div:first-child {
   opacity: 0;
+}
+[data-ui='media-row-item'][data-open] [data-ui='open-card'] [data-ui='card-preview-logo'] {
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.7));
+}
+/* Resume bar: the same short line under the picture as on the other cards */
+[data-ui='media-row-item'][data-open] [data-ui='open-card'] [data-ui='progress-bar'] {
+  inset-inline: var(--progress-inset);
+  top: calc(100% + var(--progress-gap));
+  bottom: auto;
+}
+[data-ui='media-row-item'][data-open] [data-ui='open-card']:has([data-ui='progress-bar']) div:has(> [data-ui^='card-preview-']) {
+  padding-top: 0.5rem; /* a little more room, so the description doesn't touch the bar */
 }
 
 /* Reduced motion: the neighbour step and the margin changes around rows and open cards happen at once */
@@ -653,8 +673,8 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   }
   [data-ui='item-actions'] [data-ui='item-action'][data-name='play'] {
     height: var(--item-button-size);
-    padding-inline: 1.5rem;
-    font-size: 1.0625rem;
+    padding-inline: 1.25rem;
+    font-size: 1rem;
     font-weight: 700;
     border-radius: var(--item-button-radius);
     background: #fff;
@@ -678,7 +698,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   }
   [data-ui='item-actions'] [data-ui='item-action'][data-name='trailer'] {
     height: var(--item-button-size);
-    padding-inline: 1.25rem;
+    padding-inline: 1rem;
     border: 0;
     border-radius: var(--item-button-radius);
     background: rgb(109 109 110 / 0.7);
@@ -710,6 +730,118 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   [data-ui='item-actions'] :is([data-ui='item-action']:not([data-name='play'], [data-name='trailer'], [data-name='restart']), [data-ui='download-button']):hover {
     border-color: #fff;
     background: rgb(255 255 255 / 0.1);
+  }
+}
+
+/* "..." button (desktop with a pointer): the less-used buttons fold into one "..." button and slide out when it is pressed. They stay out while the
+   pointer is on the button row or one of their menus is open, and fold away again after the pointer leaves. Hovering alone does not open the group.
+   Favourite, Watched, Rating and a dropped show stay in view. Titles without a Watch together button (collections) are left as they are.
+
+   How it works: the "..." is drawn by the button row itself (::after), so pressing it runs no app action. CSS has no click state, so a press
+   un-pauses a tiny animation that ends with --more at 1 (open) and holds it; leaving the row removes the animation, which closes the group.
+   The keyboard can't select a drawn button, so moving onto a folded button with the keyboard opens the group too. */
+@keyframes item-more-open {
+  from { --more: 0; }
+  to { --more: 1; }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  [data-ui='item-actions']:has(> [data-name='party']) {
+    --more: 0;
+  }
+  [data-ui='item-actions']:has(> [data-name='party']):hover {
+    animation: item-more-open 1ms linear forwards paused;
+  }
+  [data-ui='item-actions']:has(> [data-name='party']):active:not(:has(:active)) {
+    animation-play-state: running;
+  }
+  /* !important so these also win over the paused animation above */
+  [data-ui='item-actions']:has(> [data-name='party']):has(
+    [data-name='party']:focus-visible,
+    [data-name='random']:focus-visible,
+    [data-name='play-on']:focus-visible,
+    [data-name='add-to-playlist']:focus-visible,
+    [data-name='drop']:not([data-active]):focus-visible,
+    [data-name='download']:focus-visible,
+    [data-ui='download-button']:focus-visible,
+    [data-name='download'][aria-expanded='true']
+  ) {
+    --more: 1 !important;
+  }
+
+  /* Order: ... Favourite, Watched, Rating, (a dropped show), "...", then the group: Drop, Random, Watch together, Download, the rest */
+  [data-ui='item-actions']:has(> [data-name='party']) > span:has([data-name='rating']) { order: 4 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='drop'][data-active] { order: 5 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='drop']:not([data-active]) { order: 12 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='random'] { order: 13 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='party'] { order: 14 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > :is([data-ui='download-button'], span:has([data-name='download'])) { order: 15 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='add-to-playlist'] { order: 16 !important; }
+  [data-ui='item-actions']:has(> [data-name='party']) > [data-name='play-on'] { order: 17 !important; }
+
+  /* The "..." button: the same disc as the other round buttons. It shrinks to nothing once the group is open. */
+  [data-ui='item-actions']:has(> [data-name='party'])::after {
+    content: '\2022\2022\2022';
+    order: 10;
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+    width: calc(var(--item-button-size) * (1 - var(--more)));
+    height: var(--item-button-size);
+    margin-inline-start: calc(-0.5rem * var(--more));
+    border: solid var(--item-button-ring);
+    border-width: calc(2px * (1 - var(--more)));
+    border-radius: 9999px;
+    background: var(--item-button-fill);
+    color: #fff;
+    font-size: 0.875rem;
+    letter-spacing: 0.0625rem;
+    cursor: pointer;
+    opacity: calc(1 - var(--more));
+    /* the same timing as the folding buttons, so the dots come back as they fold and not before */
+    transition-property: width, margin, border-width, opacity, border-color;
+    transition-duration: 0.2s;
+    transition-delay: calc((1 - var(--more)) * 0.4s);
+  }
+  [data-ui='item-actions']:has(> [data-name='party']):not(:has(:hover))::after:hover {
+    border-color: #fff;
+  }
+
+  /* The folding buttons. Folded, each is 1px wide and invisible: the app's arrow keys skip anything with no width, and this way they step through
+     the group in order. The negative margin takes back the row's gap. A show's download menu sits in a wrapper, so the wrapper folds and the button
+     follows its width. Closing waits a moment after the pointer leaves. */
+  [data-ui='item-actions']:has(> [data-name='party']) > :is(
+    [data-name='party'], [data-name='random'], [data-name='play-on'], [data-name='add-to-playlist'], [data-name='drop']:not([data-active]),
+    [data-ui='download-button'], span:has([data-name='download'])
+  ) {
+    flex: none;
+    min-width: 0;
+    width: calc(var(--item-button-size) * var(--more) + 1px * (1 - var(--more)));
+    margin-inline-start: calc(-0.5rem * (1 - var(--more)));
+    border-width: calc(2px * var(--more));
+    opacity: var(--more);
+    overflow: clip;
+    overflow-clip-margin: 4px; /* room for the focus ring of a button inside a wrapper */
+    transition-property: width, margin, border-width, opacity, border-color, background-color;
+    transition-duration: 0.2s;
+    transition-delay: calc((1 - var(--more)) * 0.4s);
+  }
+  /* No border on the wrapper itself (it showed as a square box around Download) */
+  [data-ui='item-actions']:has(> [data-name='party']) > span:has([data-name='download']) {
+    border: 0;
+  }
+  [data-ui='item-actions']:has(> [data-name='party']) > span:has([data-name='download']) > * {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui='item-actions'] > *,
+  [data-ui='item-actions']::after {
+    transition-duration: 0s !important;
   }
 }
 
@@ -842,7 +974,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
     mask-image: var(--item-card-fade);
   }
   /* The hole the trailer shows through (desktop app): same card shape, fading back into the page along the bottom */
-  html[data-nav='top'][data-video-hole]:not([data-tv]) [data-ui='page-background'] {
+  html[data-nav='top'][data-video-hole]:not([data-tv]):not(:has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']))) [data-ui='page-background'] {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.58%27%20stop-color%3D%27%23000%27/%3E%3Cstop%20offset%3D%270.632%27%20stop-color%3D%27%230a0a0a%27/%3E%3Cstop%20offset%3D%270.685%27%20stop-color%3D%27%23272727%27/%3E%3Cstop%20offset%3D%270.738%27%20stop-color%3D%27%23505050%27/%3E%3Cstop%20offset%3D%270.790%27%20stop-color%3D%27%237f7f7f%27/%3E%3Cstop%20offset%3D%270.843%27%20stop-color%3D%27%23aeaeae%27/%3E%3Cstop%20offset%3D%270.895%27%20stop-color%3D%27%23d7d7d7%27/%3E%3Cstop%20offset%3D%270.948%27%20stop-color%3D%27%23f4f4f4%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27/%3E%3C/linearGradient%3E%3Cmask%20id%3D%27m%27%20maskUnits%3D%27userSpaceOnUse%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23fff%27/%3E%3Crect%20style%3D%27x%3A4.5rem%3By%3A6.5rem%3Bwidth%3Acalc%28100%25%20-%209rem%29%3Bheight%3A88%25%3Brx%3A1.5rem%3Bry%3A1.5rem%27%20fill%3D%27url%28%23g%29%27/%3E%3C/mask%3E%3C/defs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23000%27%20mask%3D%27url%28%23m%29%27/%3E%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.58%27%20stop-color%3D%27%23000%27/%3E%3Cstop%20offset%3D%270.632%27%20stop-color%3D%27%230a0a0a%27/%3E%3Cstop%20offset%3D%270.685%27%20stop-color%3D%27%23272727%27/%3E%3Cstop%20offset%3D%270.738%27%20stop-color%3D%27%23505050%27/%3E%3Cstop%20offset%3D%270.790%27%20stop-color%3D%27%237f7f7f%27/%3E%3Cstop%20offset%3D%270.843%27%20stop-color%3D%27%23aeaeae%27/%3E%3Cstop%20offset%3D%270.895%27%20stop-color%3D%27%23d7d7d7%27/%3E%3Cstop%20offset%3D%270.948%27%20stop-color%3D%27%23f4f4f4%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27/%3E%3C/linearGradient%3E%3Cmask%20id%3D%27m%27%20maskUnits%3D%27userSpaceOnUse%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23fff%27/%3E%3Crect%20style%3D%27x%3A4.5rem%3By%3A6.5rem%3Bwidth%3Acalc%28100%25%20-%209rem%29%3Bheight%3A88%25%3Brx%3A1.5rem%3Bry%3A1.5rem%27%20fill%3D%27url%28%23g%29%27/%3E%3C/mask%3E%3C/defs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23000%27%20mask%3D%27url%28%23m%29%27/%3E%3C/svg%3E") !important;
     -webkit-mask-size: 100% 100% !important;
@@ -878,6 +1010,392 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
 /* TV: a TV is the device you play on, so "Play on another device" is hidden from the title page buttons */
 html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   display: none;
+}
+
+
+/* ── Title page as a pop-up (desktop, top bar) ────────────────────────── */
+
+/* Netflix-style: the title page is one tall panel over the page you came from, which is blurred. The picture is on top with the logo and buttons
+   over it, then the facts, genres and description, then episodes, similar titles, cast and details. The whole panel scrolls.
+   Back or Esc closes, and in the desktop or installed app so does a click beside the panel.
+   The title page trailer plays in the picture at the top. Collections keep the full page.
+   Episodes look like Netflix's only with Settings -> Browsing -> Episodes -> Episode layout set to List.
+   Delete this section to get the full title page back. */
+
+@media (min-width: 1024px) {
+  html[data-nav='top']:not([data-tv]) { --modal-top-gap: calc(0.5rem - var(--modal-lift)); } /* from the bottom of the top bar; negative = raised into it */
+
+  /* The page you came from */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-page][inert][data-back-to] {
+    visibility: visible;
+    content-visibility: visible;
+    position: fixed;
+    inset: 0;
+    top: 0 !important;
+    top: calc(-1px * attr(data-back-y type(<number>), 0)) !important; /* as far down as you had scrolled (newer Chromium; others show its top) */
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    filter: blur(var(--modal-blur)) brightness(var(--modal-dim));
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs'] {
+    filter: brightness(var(--modal-dim));
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]):has([data-ui='item-page']:not([data-type='BoxSet'])) {
+    position: relative;
+    z-index: 1;
+    padding-inline: 1rem !important;
+  }
+
+  /* The panel. Its width is what the picture and logo sizes below are measured against (cqw) */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) {
+    container-type: inline-size;
+    width: min(var(--modal-width), 100%);
+    min-height: calc(100vh - var(--top-bar, 4.875rem) - var(--modal-top-gap) - var(--modal-bottom-gap));
+    margin: var(--modal-top-gap) auto var(--modal-bottom-gap);
+    overflow: clip;
+    border-radius: 0.625rem;
+    background: var(--modal-bg);
+    box-shadow: 0 0.5rem 3rem rgb(0 0 0 / 0.75);
+    --item-logo-height: 11cqw;
+    --item-logo-width: 45cqw;
+  }
+  /* The panel's colour below the picture's middle, also the fade over the bottom of a playing trailer (this replaces the card's dark halo) */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])::before {
+    content: '';
+    position: absolute;
+    inset: calc(56.25cqw * 0.6) 0 0;
+    z-index: 0;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--modal-bg) calc(56.25cqw * 0.4 - 1px));
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Picture: 16:9 across the top, fading into the panel */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'] {
+    inset: 0 0 auto;
+    height: 56.25cqw;
+    border-radius: 0;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop']::after {
+    content: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'] [data-ui='backdrop-frame'] {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop-shade'][data-name='bottom'] {
+    height: 55%;
+    background: linear-gradient(to top, var(--modal-bg), transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Body: one column. Order: header, episodes, similar titles, cast and crew, details */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding: 0 var(--modal-pad) 3rem !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > * {
+    min-width: 0;
+    margin: 0 !important;
+    order: 3;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-ui='item-header'] { order: 0; }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='episodes'] { order: 1; }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > div:not([data-ui]) { order: 2; } /* More like this */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='details'] { order: 4; }
+
+  /* Header: logo and buttons over the picture, the text under it in two columns.
+     The heading box is dissolved so its parts and the buttons can be placed in one grid */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] {
+    display: block;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-content: start;
+    max-width: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-heading'] {
+    display: contents;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div > *,
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-heading'] > * {
+    grid-column: 1;
+    min-width: 0;
+    margin: 0 !important;
+  }
+  /* The logo's top margin is what puts the buttons near the bottom of the picture (6cqw above it) */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] :is([data-ui='item-logo'], [data-ui='item-title']) {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: start;
+    margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size)) !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-title'] {
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--item-logo-height);
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-actions'] {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    margin-top: 1.25rem !important;
+    margin-bottom: calc(6cqw + 0.5rem) !important; /* the text starts just under the picture */
+  }
+  /* The IMDb, TMDB and Trakt links sit at the right end, where Netflix has its sound button */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-actions'] > div:last-child {
+    margin-inline-start: auto;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-actions-divider'] {
+    display: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-tagline'] {
+    grid-row: 6;
+    height: auto;
+    margin-bottom: 0.5rem !important;
+    line-height: 1.5;
+    white-space: normal;
+    font-style: italic;
+    font-size: 1rem;
+    color: rgb(255 255 255 / 0.75);
+    text-shadow: none;
+  }
+
+  /* Facts, next airing, description */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-meta'] {
+    grid-row: 3;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.5rem !important;
+    font-size: 1rem;
+    color: rgb(255 255 255 / 0.75);
+    text-shadow: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-meta'] [data-ui='meta-separator'] {
+    display: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-next-airing'] {
+    grid-row: 5;
+    margin-bottom: 0.75rem !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='overview'] {
+    grid-row: 7;
+    padding-top: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-shadow: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='overview'] > p {
+    max-height: calc(var(--modal-overview-lines) * 1lh); /* a longer description ends in the app's own "More" button, which opens all of it */
+  }
+
+  /* Genres: the app's own chips, on their own line under the facts */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-genres'] {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0.5rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  /* Headings */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='section-title'],
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row-title'] {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* Episodes (List layout): one column of rows with dividers, the one you're partway through shaded */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list'] {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    row-gap: 0;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] {
+    grid-template-columns: 11cqw minmax(0, 1fr);
+    column-gap: 1rem;
+    align-content: center;
+    padding: 1.25rem 1rem;
+    border-radius: 0.25rem;
+    border-bottom: 1px solid #404040;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item']:is([data-in-progress], [data-highlighted]) {
+    background: #333;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] [data-ui='episode-image'] {
+    border-radius: 0.25rem;
+    align-self: center;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] [data-ui='episode-synopsis'] {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    color: #d2d2d2;
+  }
+
+  /* Rows (similar, cast, and episodes in the Row layout) are cut off at the panel's edges */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
+    margin-inline-start: calc(var(--modal-pad) * -1) !important;
+    padding-inline-start: calc(var(--modal-pad) - 0.375rem) !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] .lg\:-me-10 {
+    margin-inline-end: calc(var(--modal-pad) * -1) !important;
+  }
+
+  /* Click outside to close. CSS can't run actions, so this reuses the top bar's own Back button, which the app only draws
+     in the desktop app and in the site installed as an app (not in an ordinary browser tab: use the browser's Back or Esc there).
+     The button itself is made invisible, and its two invisible pseudo-elements fill the space left and right of the panel, so a click
+     there is a click on Back. The rest of the top bar is hidden meanwhile. */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) {
+    visibility: hidden;
+    filter: none;
+    transform: none !important;
+    will-change: auto;
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) * {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The desktop app's window buttons: the app draws two sets, the top bar's and a floating one (it shows the floating one only once the bar has
+     scrolled away). Here the bar is hidden, so the floating set is the one kept, always, scrolled or not */
+  html[data-nav='top'][data-window-buttons]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='window-controls'] {
+    display: flex !important;
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] {
+    --modal-side: calc((100% - min(var(--modal-width), 100% - 2rem)) / 2); /* space beside the panel */
+    visibility: visible;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    opacity: 0; /* the button itself is not shown: only the areas beside the panel are */
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    width: var(--modal-side);
+    cursor: default;
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before {
+    left: 0;
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
+    right: 0;
+  }
+
+  /* The app moves hero and title page pictures at half speed as the page scrolls (its scroll-lag animation). In the pop-up that
+     slid the Home card behind, and the panel's own picture out from under the logo: both stay put */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) :is([data-ui='item-backdrop'], [data-ui='hero-backdrops']) {
+    animation: none;
+  }
+
+  /* Title page trailer (Settings -> Browsing -> Trailers). The app plays it behind the page, sized to its trailer box, and fades the still
+     picture out (.opacity-0) once frames are coming. So the box is laid over the picture, and everything above it there turns see-through.
+     The box is outside the panel, so its place is worked out again here; its distance from the top depends on the top bar style */
+  html[data-nav='top']:not([data-tv]) { --modal-top: calc(6rem - var(--modal-lift)); }                          /* Fade */
+  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) { --modal-top: calc(5.5rem + 1px - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='pill']) { --modal-top: calc(6.25rem + 2px - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer'] {
+    --modal-w: min(var(--modal-width), 100% - 2rem);
+    position: absolute;
+    inset: var(--modal-top) auto auto calc((100% - var(--modal-w)) / 2);
+    width: var(--modal-w);
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  /* The app's shades over a full-page trailer, and the card's, are not used */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer'] > *,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer']::before,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer']::after {
+    display: none;
+  }
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-video']:not([class*='inset-0']),
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-embed'] {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    clip-path: inset(0 round 0.625rem 0.625rem 0 0) !important;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']):has([data-ui='item-backdrop'].opacity-0) {
+    background: transparent;
+  }
+  /* Desktop app: the app cuts the hole its video shows through with a fade along the hole's left and bottom, which would show as a colour shade at the
+     left of the picture. Here the hole is the plain picture rectangle (the panel's own fade covers the bottom of the video) */
+  html[data-nav='top'][data-video-hole]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='page-background'] {
+    --modal-w: min(var(--modal-width), 100vw - 2rem);
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0) !important;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0) !important;
+    -webkit-mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16) !important;
+    mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16) !important;
+    -webkit-mask-position: 0 0, 50% var(--modal-top) !important;
+    mask-position: 0 0, 50% var(--modal-top) !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-composite: xor !important;
+    mask-composite: exclude !important;
+  }
+  /* The page behind would cover the trailer. It stays as it is, blur and all: only the picture's rectangle, which the panel covers,
+     is cut out of it. (The page is moved up by how far you had scrolled, so the cut is moved down by the same) */
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'].opacity-0) [data-page][inert][data-back-to] {
+    --modal-w: min(var(--modal-width), 100vw - 2rem);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--modal-top)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top)), 0 0);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0) + var(--modal-w) * 9 / 16), calc(50% + var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--modal-top) + 1px * attr(data-back-y type(<number>), 0)), 0 0);
+  }
+
+  /* The "Playing ..." line over the top of the picture: what is playing at the left, and at the right a round full screen button with the app's
+     own words beside it. It shows the trailer full screen with sound and controls. Like the app's, it fades out a moment after the trailer starts. */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] {
+    height: 56.25cqw;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem 0 var(--modal-pad) !important;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > div:not([data-name='playing']) {
+    display: none; /* the app's empty spacer, which centres its button */
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button {
+    flex-direction: row;
+    align-items: center;
+    flex: none;
+    height: 2.25rem;
+    padding: 0 1rem 0 2.5rem;
+    border: 2px solid var(--item-button-ring);
+    border-radius: 9999px;
+    color: #fff;
+    white-space: nowrap;
+    /* A "full screen" corners icon instead of the app's arrow */
+    background: var(--item-button-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E") left 0.75rem center / 1rem no-repeat;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button:hover {
+    border-color: #fff;
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button:disabled {
+    pointer-events: none;
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] svg {
+    display: none;
+  }
 }
 
 

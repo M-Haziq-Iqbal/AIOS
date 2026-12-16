@@ -2,6 +2,22 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.8.0
+
+Markup checked against the AIOStreams source of 2026.12.13; button row and pop-up layouts checked on hand-made mocks, not in the app.
+
+### Added
+- **Title page as a pop-up (desktop).** A movie or show opens as a tall, scrolling Netflix-style panel over the page you came from, which is darkened and slightly blurred. The panel has rounded corners all round, sits a little higher than the top bar's bottom edge and keeps a gap under it at the end. It keeps its width (`--modal-width`, 85rem) until the window has no room left beside it, and only then narrows. A 16:9 picture fades into the panel with the logo and buttons over it; the facts, the genres (the app's own chips) and the description sit underneath, the description cut to four lines with the app's own "More" button for the rest; then come episodes, similar titles, cast and crew, and details. The tagline sits in italics above the description, and the IMDb, TMDB and Trakt links sit at the right end of the button row. Collections keep the full page. New tunables: `--modal-width`, `--modal-lift` (2.5rem, how far the panel is raised), `--modal-bottom-gap`, `--modal-overview-lines` (4), `--modal-blur`, `--modal-dim`, `--modal-bg`, `--modal-pad`.
+- **Click outside to close (desktop app and installed web app).** Clicking beside the panel closes it. This uses the app's own top bar Back button, made invisible, so it does not work in an ordinary browser tab, where Back or Esc closes. There is no close button on the picture. The rest of the top bar is hidden while the pop-up is open, and the desktop app shows a single set of window buttons (the floating one), scrolled or not.
+- **Trailer in the pop-up.** With title page trailers switched on in the app, the trailer plays in the picture at the top after the app's usual pause, with the app's "Playing ..." line over the top of the picture, and a round full screen button beside it at the top right (opens it with sound and controls). In the desktop app the app's own fade at the left and bottom of the video is replaced by a plain cut-out, so no colour shade shows at the left. Scrolling stops it, as in the app. The blurred page behind stays as it is while it plays.
+- **Episode list in the pop-up.** With the app's Episode layout set to List, episodes are one column with dividers, and the one you are partway through is shaded.
+- **"..." button on the title page (desktop).** Watch together, add to playlist, shuffle, play on another device, download and drop fold into a "..." button and slide out when it is pressed. They stay out while the pointer is on the button row or their menu is open, and fold away after it leaves. Hovering alone does not open them. Favourite, Watched, Rating and a dropped show are always in view. With the keyboard, moving onto a folded button opens the group. Order in the group: drop, shuffle, watch together, download, then add to playlist and play on another device. Arrow keys step through the group in that order.
+
+### Changed
+- **Cleaner slid-out preview.** The dark fade over the bottom of the picture is much lighter (`--open-shade`, 0.35; 1 is the app's own), with a soft shadow under the logo, and the resume bar is the same short line under the picture as on other cards.
+- **Normal gap beside a slid-out card.** It still had 0.75rem of extra room on each side from when hovered cards grew. Cards rise now, so that room (`--open-scale-room`) is gone.
+- **More compact title page buttons (desktop).** `--item-button-size` is now 2.5rem (was 2.75rem), with less padding in Play and Trailer and slightly smaller Play text.
+
 ## 1.7.1
 
 Tested against AIOStreams nightly 2026.12.05.
