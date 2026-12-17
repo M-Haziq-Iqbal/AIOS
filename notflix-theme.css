@@ -1,6 +1,6 @@
 /* ==========================================================================
    AIOStreams web app: custom CSS, Netflix look
-   Settings -> Theme -> CSS from the community or an address; too long for the Custom CSS box (tested against nightly 2026.12.05).
+   Settings -> Theme -> CSS from the community or an address; too long for the Custom CSS box.
 
    Contents
      1. Tunables             the numbers you are most likely to change
@@ -30,8 +30,8 @@
   --card-grow: 1.05;
   --grid-card-lift: 0.5rem;     /* Posters and wide cards (rows and grids): how far a hovered or focused card rises instead of growing (0 = stays put) */
   --badge-inset: 0.75rem;
-  --poster-basis: 12rem;
-  --wide-card-basis: calc(var(--poster-basis) * 2); /* Wide cards (Home rows): width of the item incl. its 1rem gap. Twice --poster-basis makes a wide card exactly two poster cards wide, gap between them included */
+  --poster-basis: 16rem;
+  --wide-card-basis: calc(var(--poster-basis) * 1.5); /* Wide cards (Home rows): width of the item incl. its 1rem gap. 1.5 times --poster-basis makes two wide cards exactly as wide as three poster cards, gap included (2 makes one wide card as wide as two posters) */
   --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
   --progress-inset: 20%;        /* Resume bar: space between the bar's ends and the card's sides (Netflix's bar is about 60% of the width) */
   --progress-gap: 0.25rem;      /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.3rem */
@@ -75,6 +75,7 @@
   --modal-overview-lines: 4;      /* Title page pop-up (desktop): lines of the description shown before its "More" button */
   --modal-blur: 6px;              /* Title page pop-up (desktop): blur of the page behind (Netflix only darkens it: 0px) */
   --modal-dim: 0.35;              /* Title page pop-up (desktop): brightness of the page behind (1 = not darkened, 0 = black) */
+  --modal-card-min: 10rem;        /* Title page pop-up (desktop): narrowest a poster in a collection's grid gets (the grid fits as many columns as this allows; wide cards get 1.8 times it) */
   --modal-pad: 3rem;              /* Title page pop-up (desktop): space between the panel's sides and its contents */
   --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
   --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
@@ -1040,7 +1041,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 /* Netflix-style: the title page is one tall panel over the page you came from, which is blurred. The picture is on top with the logo and buttons
    over it, then the facts, genres and description, then episodes, similar titles, cast and details. The whole panel scrolls.
    Back or Esc closes, and in the desktop or installed app so does a click beside the panel.
-   The title page trailer plays in the picture at the top. Collections keep the full page.
+   The title page trailer plays in the picture at the top. Collections get the same pop-up.
    Episodes look like Netflix's only with Settings -> Browsing -> Episodes -> Episode layout set to List.
    Delete this section to get the full title page back. */
 
@@ -1055,7 +1056,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   html[data-nav='top']:not([data-tv]) { --modal-top-gap: calc(0.5rem - var(--modal-lift)); } /* from the bottom of the top bar; negative = raised into it */
 
   /* The page you came from */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-page][inert][data-back-to] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-page][inert][data-back-to] {
     visibility: visible;
     content-visibility: visible;
     position: fixed;
@@ -1072,23 +1073,23 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     --modal-w: min(var(--modal-width), 100vw - var(--modal-gap-x) * 2);
     --hole-top: var(--modal-top);
     --hole-gap: 0px;
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) var(--hole-top), calc(50% - var(--modal-w) / 2) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2) var(--hole-top), calc(50% - var(--modal-w) / 2) var(--hole-top), 0 0);
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), 0 0);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 0.6250rem), calc(50% - var(--modal-w) / 2) calc(100% - var(--hole-gap) - 0.6250rem), calc(50% - var(--modal-w) / 2) calc(100% - var(--hole-gap) - 0.6250rem), calc(50% - var(--modal-w) / 2 + 0.0476rem) calc(100% - var(--hole-gap) - 0.3858rem), calc(50% - var(--modal-w) / 2 + 0.1831rem) calc(100% - var(--hole-gap) - 0.1831rem), calc(50% - var(--modal-w) / 2 + 0.3858rem) calc(100% - var(--hole-gap) - 0.0476rem), calc(50% - var(--modal-w) / 2 + 0.6250rem) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2 - 0.6250rem) calc(100% - var(--hole-gap)), calc(50% + var(--modal-w) / 2 - 0.3858rem) calc(100% - var(--hole-gap) - 0.0476rem), calc(50% + var(--modal-w) / 2 - 0.1831rem) calc(100% - var(--hole-gap) - 0.1831rem), calc(50% + var(--modal-w) / 2 - 0.0476rem) calc(100% - var(--hole-gap) - 0.3858rem), calc(50% + var(--modal-w) / 2) calc(100% - var(--hole-gap) - 0.6250rem), calc(50% + var(--modal-w) / 2) calc(var(--hole-top) + 0.6250rem), calc(50% + var(--modal-w) / 2 - 0.0476rem) calc(var(--hole-top) + 0.3858rem), calc(50% + var(--modal-w) / 2 - 0.1831rem) calc(var(--hole-top) + 0.1831rem), calc(50% + var(--modal-w) / 2 - 0.3858rem) calc(var(--hole-top) + 0.0476rem), calc(50% + var(--modal-w) / 2 - 0.6250rem) var(--hole-top), calc(50% - var(--modal-w) / 2 + 0.6250rem) var(--hole-top), calc(50% - var(--modal-w) / 2 + 0.3858rem) calc(var(--hole-top) + 0.0476rem), calc(50% - var(--modal-w) / 2 + 0.1831rem) calc(var(--hole-top) + 0.1831rem), calc(50% - var(--modal-w) / 2 + 0.0476rem) calc(var(--hole-top) + 0.3858rem), calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 0.6250rem), 0 0);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.6250rem), calc(50% - var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.6250rem), calc(50% - var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.6250rem), calc(50% - var(--modal-w) / 2 + 0.0476rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.3858rem), calc(50% - var(--modal-w) / 2 + 0.1831rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.1831rem), calc(50% - var(--modal-w) / 2 + 0.3858rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.0476rem), calc(50% - var(--modal-w) / 2 + 0.6250rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2 - 0.6250rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap)), calc(50% + var(--modal-w) / 2 - 0.3858rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.0476rem), calc(50% + var(--modal-w) / 2 - 0.1831rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.1831rem), calc(50% + var(--modal-w) / 2 - 0.0476rem) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.3858rem), calc(50% + var(--modal-w) / 2) calc(100vh + 1px * attr(data-back-y type(<number>), 0) - var(--hole-gap) - 0.6250rem), calc(50% + var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.6250rem), calc(50% + var(--modal-w) / 2 - 0.0476rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.3858rem), calc(50% + var(--modal-w) / 2 - 0.1831rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.1831rem), calc(50% + var(--modal-w) / 2 - 0.3858rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.0476rem), calc(50% + var(--modal-w) / 2 - 0.6250rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2 + 0.6250rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0)), calc(50% - var(--modal-w) / 2 + 0.3858rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.0476rem), calc(50% - var(--modal-w) / 2 + 0.1831rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.1831rem), calc(50% - var(--modal-w) / 2 + 0.0476rem) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.3858rem), calc(50% - var(--modal-w) / 2) calc(var(--hole-top) + 1px * attr(data-back-y type(<number>), 0) + 0.6250rem), 0 0);
     animation: notflix-hole-top linear both, notflix-hole-gap linear both;
     animation-timeline: scroll(root), scroll(root);
     animation-range: 0px var(--modal-top), calc(100% - var(--modal-bottom-gap)) 100%;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs'] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs'] {
     filter: brightness(var(--modal-dim));
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]):has([data-ui='item-page']:not([data-type='BoxSet'])) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]):has([data-ui='item-page']) {
     position: relative;
     z-index: 1;
     padding-inline: var(--modal-gap-x) !important;
   }
 
   /* The panel. Its width is what the picture and logo sizes below are measured against (cqw) */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] {
     container-type: inline-size;
     width: min(var(--modal-width), 100%);
     min-height: calc(100vh - var(--top-bar, 4.875rem) - var(--modal-top-gap) - var(--modal-bottom-gap));
@@ -1101,11 +1102,11 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     --item-logo-width: 45cqw;
   }
   /* The page background (its artwork wash too) is dimmed while the pop-up is open, which is what darkens the panel: it is see-through. The trailer is not dimmed */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='page-background'] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='page-background'] {
     filter: brightness(var(--modal-bg-dim));
   }
   /* The panel's colour below the picture's middle, also the fade over the bottom of a playing trailer (this replaces the card's dark halo) */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])::before {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']::before {
     content: '';
     position: absolute;
     inset: calc(56.25cqw * 0.6) 0 0;
@@ -1120,91 +1121,91 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   }
 
   /* Picture: 16:9 across the top, fading into the panel */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-backdrop'] {
     inset: 0 0 auto;
     height: 56.25cqw;
     border-radius: 0;
     -webkit-mask-image: var(--modal-fade-mask) !important;
     mask-image: var(--modal-fade-mask) !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop']::after {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-backdrop']::after {
     content: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop'] [data-ui='backdrop-frame'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-backdrop'] [data-ui='backdrop-frame'] {
     width: 100%;
     height: 100%;
     max-width: none;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-backdrop-shade'][data-name='bottom'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-backdrop-shade'][data-name='bottom'] {
     height: 55%;
     display: none;
   }
 
   /* Body: one column. Order: header, episodes, similar titles, cast and crew, details */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] {
     display: flex;
     flex-direction: column;
     gap: 2.5rem;
     padding: 0 var(--modal-pad) 3rem !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > * {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] > * {
     min-width: 0;
     margin: 0 !important;
     order: 3;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-ui='item-header'] { order: 0; }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='episodes'] { order: 1; }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > div:not([data-ui]) { order: 2; } /* More like this */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) > [data-ui='item-body'] > [data-name='details'] { order: 4; }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] > [data-ui='item-header'] { order: 0; }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] > [data-name='episodes'] { order: 1; }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] > div:not([data-ui]) { order: 2; } /* More like this */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] > [data-ui='item-body'] > [data-name='details'] { order: 4; }
 
   /* Header: logo and buttons over the picture, the text under it in two columns.
      The heading box is dissolved so its parts and the buttons can be placed in one grid */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] {
     display: block;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] > div {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: 2rem;
     align-content: start;
     max-width: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-heading'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-heading'] {
     display: contents;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div > *,
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-heading'] > * {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] > div > *,
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-heading'] > * {
     grid-column: 1;
     min-width: 0;
     margin: 0 !important;
   }
   /* The logo's top margin is what puts the buttons near the bottom of the picture (6cqw above it) */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] :is([data-ui='item-logo'], [data-ui='item-title']) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] :is([data-ui='item-logo'], [data-ui='item-title']) {
     grid-area: 1 / 1 / 2 / -1;
     justify-self: start;
     margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size)) !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-title'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-title'] {
     display: flex;
     align-items: flex-end;
     min-height: var(--item-logo-height);
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-actions'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-actions'] {
     grid-area: 2 / 1 / 3 / -1;
     width: 100%;
     margin-top: 1.25rem !important;
     margin-bottom: calc(6cqw + 0.5rem) !important; /* the text starts just under the picture */
   }
   /* The IMDb, TMDB and Trakt links sit at the right end, where Netflix has its sound button */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-actions'] > div:last-child {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-actions'] > div:last-child {
     margin-inline-start: auto;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-actions-divider'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-actions-divider'] {
     display: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-tagline'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-tagline'] {
     /* Under the logo, in the room the logo and the buttons make between them */
     grid-area: 2 / 1 / 3 / -1;
     align-self: start;
@@ -1218,15 +1219,15 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
   }
   /* With a tagline the logo moves up by its room and the buttons down by it, so the buttons stay where they were */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header']:has([data-ui='item-tagline']) :is([data-ui='item-logo'], [data-ui='item-title']) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header']:has([data-ui='item-tagline']) :is([data-ui='item-logo'], [data-ui='item-title']) {
     margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size) - var(--item-tagline-room)) !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header']:has([data-ui='item-tagline']) [data-ui='item-actions'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header']:has([data-ui='item-tagline']) [data-ui='item-actions'] {
     margin-top: calc(1.25rem + var(--item-tagline-room)) !important;
   }
 
   /* Facts, next airing, description */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-meta'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-meta'] {
     grid-row: 3;
     gap: 0.25rem 0.75rem;
     margin-bottom: 0.5rem !important;
@@ -1234,26 +1235,26 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     color: rgb(255 255 255 / 0.75);
     text-shadow: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-meta'] [data-ui='meta-separator'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-meta'] [data-ui='meta-separator'] {
     display: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-next-airing'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-next-airing'] {
     grid-row: 5;
     margin-bottom: 0.75rem !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='overview'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='overview'] {
     grid-row: 7;
     padding-top: 0.75rem;
     font-size: 1.0625rem;
     line-height: 1.6;
     text-shadow: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='overview'] > p {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='overview'] > p {
     max-height: calc(var(--modal-overview-lines) * 1lh); /* a longer description ends in the app's own "More" button, which opens all of it */
   }
 
   /* Genres: the app's own chips, on their own line under the facts */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-genres'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-genres'] {
     grid-column: 1;
     grid-row: 4;
     margin-top: 0.5rem !important;
@@ -1261,19 +1262,19 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   }
 
   /* Headings */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='section-title'],
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row-title'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='section-title'],
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='media-row-title'] {
     font-size: 1.5rem;
     font-weight: 700;
   }
 
   /* Episodes (List layout): one column of rows with dividers, the one you're partway through shaded */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='episode-list'] {
     grid-template-columns: minmax(0, 1fr);
     margin-inline: 0;
     row-gap: 0;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='episode-list-item'] {
     grid-template-columns: 11cqw minmax(0, 1fr);
     column-gap: 1rem;
     align-content: center;
@@ -1281,25 +1282,34 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     border-radius: 0.25rem;
     border-bottom: 1px solid #404040;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item']:is([data-in-progress], [data-highlighted]) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='episode-list-item']:is([data-in-progress], [data-highlighted]) {
     background: #333;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] [data-ui='episode-image'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='episode-list-item'] [data-ui='episode-image'] {
     border-radius: 0.25rem;
     align-self: center;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='episode-list-item'] [data-ui='episode-synopsis'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='episode-list-item'] [data-ui='episode-synopsis'] {
     -webkit-line-clamp: 3;
     line-clamp: 3;
     color: #d2d2d2;
   }
 
+  /* The collection's grid of posters. The app picks its number of columns from the window's width, which is far too many for a panel narrower than the window (ten tiny
+     posters across). Here the columns follow the panel: as many as fit at --modal-card-min or wider */
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='card-grid'] {
+    grid-template-columns: repeat(auto-fill, minmax(var(--modal-card-min), 1fr));
+  }
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='card-grid'][data-shape='wide'] {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--modal-card-min) * 1.8), 1fr));
+  }
+
   /* Rows (similar, cast, and episodes in the Row layout) are cut off at the panel's edges */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
     margin-inline-start: calc(var(--modal-pad) * -1) !important;
     padding-inline-start: calc(var(--modal-pad) - 0.375rem) !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='media-row'] .lg\:-me-10 {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='media-row'] .lg\:-me-10 {
     margin-inline-end: calc(var(--modal-pad) * -1) !important;
   }
 
@@ -1307,22 +1317,22 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
      in the desktop app and in the site installed as an app (not in an ordinary browser tab: use the browser's Back or Esc there).
      The button itself is made invisible, and its two invisible pseudo-elements fill the space left and right of the panel, so a click
      there is a click on Back. The rest of the top bar is hidden meanwhile. */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) {
     visibility: hidden;
     filter: none;
     transform: none !important;
     will-change: auto;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) * {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) * {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   /* The desktop app's window buttons: the app draws two sets, the top bar's and a floating one (it shows the floating one only once the bar has
      scrolled away). Here the bar is hidden, so the floating set is the one kept, always, scrolled or not */
-  html[data-nav='top'][data-window-buttons]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='window-controls'] {
+  html[data-nav='top'][data-window-buttons]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='window-controls'] {
     display: flex !important;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] {
     --modal-side: calc((100% - min(var(--modal-width), 100% - var(--modal-gap-x) * 2)) / 2); /* space beside the panel */
     visibility: visible;
     position: fixed;
@@ -1335,8 +1345,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     background: none;
     opacity: 0; /* the button itself is not shown: only the areas beside the panel are */
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before,
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
     content: '';
     position: fixed;
     top: 0;
@@ -1344,16 +1354,16 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     width: var(--modal-side);
     cursor: default;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before {
     left: 0;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
     right: 0;
   }
 
   /* The app moves hero and title page pictures at half speed as the page scrolls (its scroll-lag animation). In the pop-up that
      slid the Home card behind, and the panel's own picture out from under the logo: both stay put */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) :is([data-ui='item-backdrop'], [data-ui='hero-backdrops']) {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) :is([data-ui='item-backdrop'], [data-ui='hero-backdrops']) {
     animation: none;
   }
 
@@ -1363,7 +1373,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   html[data-nav='top']:not([data-tv]) { --modal-top: calc(6rem - var(--modal-lift)); }                          /* Fade */
   html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) { --modal-top: calc(5.5rem + 1px - var(--modal-lift)); }
   html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='pill']) { --modal-top: calc(6.25rem + 2px - var(--modal-lift)); }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer'] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='item-trailer'] {
     --modal-w: min(var(--modal-width), 100% - var(--modal-gap-x) * 2);
     position: absolute;
     inset: var(--modal-top) auto auto calc((100% - var(--modal-w)) / 2);
@@ -1372,24 +1382,24 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     aspect-ratio: 16 / 9;
   }
   /* The app's shades over a full-page trailer, and the card's, are not used */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer'] > *,
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer']::before,
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='item-trailer']::after {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='item-trailer'] > *,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='item-trailer']::before,
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='item-trailer']::after {
     display: none;
   }
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-video']:not([class*='inset-0']),
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='trailer-preview-embed'] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='trailer-preview-video']:not([class*='inset-0']),
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='trailer-preview-embed'] {
     -webkit-mask-image: var(--modal-fade-mask) !important;
     mask-image: var(--modal-fade-mask) !important;
     clip-path: inset(0 round 0.625rem 0.625rem 0 0) !important;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']):has([data-ui='item-backdrop'].opacity-0) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:has([data-ui='item-backdrop'].opacity-0) {
     background: transparent;
   }
   /* Desktop app: the app cuts the hole its video shows through with a fade along the hole's left and bottom, which would show as a colour shade at the
      left of the picture. Here the hole is the plain picture rectangle with rounded top corners (the panel's own fade covers the bottom of the video). The two corner
      layers put the page background back over the corners outside the rounding */
-  html[data-nav='top'][data-video-hole]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-ui='page-background'] {
+  html[data-nav='top'][data-video-hole]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='page-background'] {
     --modal-w: min(var(--modal-width), 100vw - var(--modal-gap-x) * 2);
     --modal-mask-image: linear-gradient(#000 0 0), var(--modal-fade-mask), radial-gradient(circle 0.625rem at 100% 100%, transparent calc(0.625rem - 0.5px), #000 0.625rem), radial-gradient(circle 0.625rem at 0 100%, transparent calc(0.625rem - 0.5px), #000 0.625rem);
     --modal-mask-size: 100% 100%, var(--modal-w) calc(var(--modal-w) * 9 / 16), 0.625rem 0.625rem, 0.625rem 0.625rem;
@@ -1408,17 +1418,17 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 
   /* The "Playing ..." line over the top of the picture: what is playing at the left, and at the right a round full screen button with the app's
      own words beside it. It shows the trailer full screen with sound and controls. Like the app's, it fades out a moment after the trailer starts. */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] {
     height: 56.25cqw;
     align-items: flex-start;
     justify-content: space-between;
     padding: 1rem 1rem 0 var(--modal-pad) !important;
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > div:not([data-name='playing']) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] > div:not([data-name='playing']) {
     display: none; /* the app's empty spacer, which centres its button */
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] > button {
     flex-direction: row;
     align-items: center;
     flex: none;
@@ -1434,14 +1444,14 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     font-weight: 600;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button:hover {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] > button:hover {
     border-color: #fff;
     background-color: rgb(255 255 255 / 0.1);
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] > button:disabled {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] > button:disabled {
     pointer-events: none;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-trailer-hint'] svg {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-trailer-hint'] svg {
     display: none;
   }
 }
@@ -1714,18 +1724,18 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
   html:not([data-tv]) { --item-card-top: calc(0.625rem + var(--hero-top-gap) + var(--item-page-inset)); }
   html:not([data-tv]) [data-page='item'] { --top-bar: 0px; }
   /* The details use the whole width (desktop keeps them in the left two thirds), so the ratings stay on one line; the logo is larger; the text sits a little higher */
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] {
     --item-logo-height: 16cqw;
     --item-logo-width: 60cqw;
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] > div {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] > div {
     grid-template-columns: minmax(0, 1fr);
   }
-  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet']) [data-ui='item-header'] [data-ui='item-actions'] {
+  html[data-nav='top']:not([data-tv]) [data-page='item']:not([inert]) [data-ui='item-page'] [data-ui='item-header'] [data-ui='item-actions'] {
     margin-bottom: calc(3cqw + 0.5rem) !important;
   }
   /* With so little room beside the panel, the blurred page behind would only show as leftover slivers: the page background is shown there instead */
-  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']:not([data-type='BoxSet'])) [data-page][inert][data-back-to] {
+  html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-page][inert][data-back-to] {
     visibility: hidden !important;
   }
   /* The IMDb, TMDB and Trakt links stay at the right end of the buttons' line but no longer take any room in it (so they never wrap onto a line of their own),
@@ -2102,10 +2112,31 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     html:not([data-tv]) [data-page='home'] [data-ui='hero-art'] {
       mask-image: none !important;
     }
+    /* And the same picture as on desktop: it keeps its own shape (--hero-art-ratio) and its left edge fades into the empty left side (--hero-fade). The card is as tall as 30rem
+       allows, but never taller than the picture's shape for the card's width, so the picture is not cropped (the same rule as the desktop card, with the card's side margins of 1rem). */
+    :is([data-page='home'], [data-page='home'] *):has(> [data-ui='hero']:not([data-follow])) {
+      container-type: inline-size;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) {
+      height: min(30rem, max(20rem, calc((100cqw - 2rem) / var(--hero-art-ratio)))) !important;
+    }
+    html:not([data-tv]) [data-page='home'] [data-ui='backdrop-frame'] {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: var(--hero-art-ratio);
+      mask-image: var(--hero-mask);
+    }
   }
 
   /* Phone width (under 640px), like the Netflix app: centred logo and genres, no description, a wide Play button, plain dots */
   @media (max-width: 639.98px) {
+    /* The card starts below the status bar (the clock) and is shorter than the app's own full-height hero, so the first row's resume bars show above the bottom bar */
+    html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) {
+      margin-top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important;
+      /* As tall as is left once the first row (its title, a wide card 15rem x 8.4rem and its resume bar) and the bottom bar are in view, so every phone shows the resume bar */
+      height: max(22rem, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 0.75rem - 18.5rem)) !important;
+    }
     html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
       display: none;
     }
@@ -2201,6 +2232,21 @@ body:has(:is([data-ui='catalog-picker'], [data-ui='genre-picker'])[aria-expanded
     height: 0;
     margin: 0;
   }
+}
+
+/* Parallax. The app slides the rotating hero's picture down at half the page's speed as you scroll. That suits a hero filling the top of the page, but the card starts a little way
+   down the page and clips its picture, so for the first stretch of scrolling the sliding picture left an empty gap at the card's top (as tall as half the card's distance from the
+   top of the page, at most). The parallax itself is the app's own, unchanged; the picture's box is simply made that much taller at the top, so there is picture to slide down over
+   the gap. --hero-y0 is the card's distance from the top of the page. */
+:root { --hero-y0: calc(5.5rem + var(--hero-top-gap)); }
+@media (max-width: 1023.98px) {
+  :root { --hero-y0: 0.75rem; }
+}
+@media (max-width: 639.98px) {
+  :root { --hero-y0: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
+}
+html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-backdrops'] {
+  top: calc(var(--hero-y0) / -2 - 0.25rem);
 }
 
 /* ── Home (TV) ────────────────────────────────────────────────────────── */

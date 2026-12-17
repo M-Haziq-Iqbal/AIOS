@@ -13,7 +13,7 @@ Rounded hero banner, expandable row previews, red progress bars, and cleaner pla
   * Netflix-style buttons: a white Play box and round icon buttons, with the less-used ones behind a "..." button.
   * Trailers (**Settings > Browsing > Trailers**) play in the picture.
   * Close it with Back or Esc. In the desktop app, or the installed site, you can also click beside it.
-  * Collections keep the full page.
+  * Collections open in the same pop-up.
 * **Phone & Tablet:** The app has three layouts by window width. Tablet and phone get the same hero card, buttons and rows. On a phone the title page keeps the app's own layout, with the same button style.
 * **Discover & Player:** A cleaner Discover header, and a minimal video player with a small floating clock.
 * **Easy Tweaking:** The main sizes (cards, side gaps, hero, title page pop-up, progress bar, spacing) are in a `Tunables` block at the top. Two optional extras are commented out: a Netflix `#141414` background with Netflix Sans, and a lighter block for slow TVs.

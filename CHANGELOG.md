@@ -2,9 +2,19 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
-## 1.9.0
+## 1.9.1
 
-Markup checked against the AIOStreams source of 2026.12.13; checked on hand-made mocks, not in the app.
+### Changed
+- Poster cards are bigger on desktop (`--poster-basis` 16rem instead of 12rem). Wide cards keep their size (24rem), so two wide cards now take the width of three posters instead of four.
+- Collections now open in the same pop-up as movies and shows (desktop and tablet widths), with the same picture, buttons and rounded panel; before, they kept the full page. Their poster grid fits its columns to the panel (`--modal-card-min`, 10rem) instead of the app's window-width columns, which made the posters tiny in the panel.
+- Tablet Home hero card: the picture keeps its own shape and its left edge fades into the empty left side like on desktop (before, only the shade matched), and the card's height follows its width so the picture is not cropped.
+- Phone Home hero card: it starts below the status bar (the clock) and its height follows the screen: it takes what is left after the first row (title, wide card and resume bar) and the bottom bar, so every phone shows the resume bars.
+
+### Fixed
+- Home hero card (all layouts): scrolling down no longer opens an empty gap at the card's top. The card clips the picture that the app's half-speed scroll (parallax) slides down; the picture's box is now taller at the top by just enough to cover it. The parallax itself is the app's own, unchanged.
+- Title page pop-up: the corners could look square on a dark page background. The cut-out in the blurred page behind had square corners, so the panel's rounded corners only showed through the shadow; the cut-out is now rounded to match.
+
+## 1.9.0
 
 ### Added
 - **Narrower windows (under 1024px, tablet and phone layouts).** The app has three layouts by window width, and the theme only styled the widest. Under 1024px the hero is now an inset rounded card with the same text, white Play and grey More info buttons, bolder row titles and rounded card corners, and the title page gets the white Play button and readable text. The app's own shade stays on the hero there. Tablet width (640–1023px) follows Netflix on the web: left-aligned text in a narrower column. It uses the same hero shade as desktop: no bottom darkening, one left shade of fixed width. Phone width (under 640px) follows the Netflix app: no description, a wide Play button beside the app's round More info icon, and plain page dots instead of a dark bar. Delete the "Home and title page on narrower windows" section to undo. The title page pop-up itself is still desktop only.
@@ -22,8 +32,6 @@ Markup checked against the AIOStreams source of 2026.12.13; checked on hand-made
 
 ## 1.8.0
 
-Markup checked against the AIOStreams source of 2026.12.13; button row and pop-up layouts checked on hand-made mocks, not in the app.
-
 ### Added
 - **Title page as a pop-up (desktop).** A movie or show opens as a tall, scrolling Netflix-style panel over the page you came from, which is darkened and slightly blurred. The panel has rounded corners all round, sits a little higher than the top bar's bottom edge and keeps a gap under it at the end. It keeps its width (`--modal-width`, 85rem) until the window has no room left beside it, and only then narrows. A 16:9 picture fades into the panel with the logo and buttons over it; the facts, the genres (the app's own chips) and the description sit underneath, the description cut to four lines with the app's own "More" button for the rest; then come episodes, similar titles, cast and crew, and details. The tagline sits in italics above the description, and the IMDb, TMDB and Trakt links sit at the right end of the button row. Collections keep the full page. New tunables: `--modal-width`, `--modal-lift` (2.5rem, how far the panel is raised), `--modal-bottom-gap`, `--modal-overview-lines` (4), `--modal-blur`, `--modal-dim`, `--modal-bg`, `--modal-pad`.
 - **Click outside to close (desktop app and installed web app).** Clicking beside the panel closes it. This uses the app's own top bar Back button, made invisible, so it does not work in an ordinary browser tab, where Back or Esc closes. There is no close button on the picture. The rest of the top bar is hidden while the pop-up is open.
@@ -38,8 +46,6 @@ Markup checked against the AIOStreams source of 2026.12.13; button row and pop-u
 
 ## 1.7.1
 
-Tested against AIOStreams nightly 2026.12.05.
-
 ### Changed
 - **Cards rise instead of growing.** A hovered or focused poster or wide card, in rows and in grids (Discover, search, favourites...), now lifts `--grid-card-lift` (0.5rem) instead of scaling up.
 - **Dark halo around the title page card (desktop).** The same soft shadow as around the Home hero card (`--home-dim`, `--home-dim-reach`). It fades out down the sides before the picture's bottom fade begins, so nothing is drawn along the bottom.
@@ -52,8 +58,6 @@ Tested against AIOStreams nightly 2026.12.05.
 - **Discover title follows the interface language.** The fixed title is no longer always "Discover": it uses the app's own word for the Discover tab in each language the app has one for (German, Spanish, French, Malay, Chinese and others). CSS can't read the tab's text, so other languages show `--discover-title`.
 
 ## 1.7.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Time left beside the resume bar in the hover popup.** As in Netflix's popup, the time left ("23m left") now sits at the right end of the resume bar instead of in the facts line, centred on the bar, and the bar stops short of it. Titles without a resume bar keep their length in the facts line. New tunables: `--preview-time-room` (5.5rem) is the room kept for the text, so raise it if a long time such as "1h 25m left" gets cut, and `--preview-bar-bottom` (1.25rem) is the gap between the bar and the bottom of the panel.
@@ -75,8 +79,6 @@ Tested against AIOStreams nightly 2026.12.05.
 
 ## 1.6.1
 
-Tested against AIOStreams nightly 2026.12.05.
-
 ### Changed
 - **Hovered cards no longer push their neighbours aside.** A hovered or keyboard-focused card now grows from its centre and overlaps its neighbours by about 0.3rem a side, inside the 1rem gap, as it did before 1.6.0. Moving the pointer across a row used to change the style of every card after the hovered one (up to 79 in a row of 80), which made rows less smooth to scroll than with the default theme. In a test, style work while moving across a row of 80 cards went from about 124 ms to about 21 ms. The slid-out card's own margin is unchanged.
 - **Cheaper stacking of the open row.** The row with a slid-out card is raised above the next row with `:is(:hover, :focus-within)` instead of `:has([data-open])`, so the browser no longer searches the whole row each time cards are added to it. A hovered row is now raised even when no card is open, which looks the same.
@@ -88,8 +90,6 @@ Tested against AIOStreams nightly 2026.12.05.
 - **Scrolling the Discover catalogue was less smooth while posters were loading in.** The Discover header rules were anchored to a `:has()` on the page's content column, which also holds the card grid, so every batch of new cards made the browser re-style the whole column (about 29 ms for 24 new cards in a test, now about 3.5 ms). They are now anchored with `[data-page='discover'] [data-ui='page-body'] > div:not([hidden])` and no `:has()`. Looks the same.
 
 ## 1.6.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Card effects pause while a row is dragged.** While you hold the mouse button down on a row and drag it, the cards sliding under the pointer no longer grow, glow, show the diagonal glare or nudge their neighbours, and the hover popup stays hidden while a button is held anywhere on the page (unless you pressed on the popup itself). They come back when you let go. This only covers holding the button down. A mouse wheel, a trackpad swipe and the glide after letting go can't be detected from CSS.
@@ -103,8 +103,6 @@ Tested against AIOStreams nightly 2026.12.05.
 - **The neighbour step kept going while a row was dragged.** The step now pauses with the other card effects while the button is held.
 
 ## 1.5.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Home's wide cards follow "Under posters".** Settings -> Browsing -> Under posters only affected posters. On Home, the wide cards (Continue watching and similar rows) now follow it too: without Title, the title and the time left are hidden; without Year, the episode or year line is hidden; with Nothing chosen, the whole caption goes. The episode lists on a title page are not touched, so they keep their names.
@@ -122,8 +120,6 @@ Tested against AIOStreams nightly 2026.12.05.
 - **Pressing a row opened a gap under it.** Clicking or dragging a row with the mouse focuses it, and the reserved room for a slid-out card's description (and the collapsed captions) kicked in as if you were moving through it with the keyboard or remote. Only keyboard or remote focus does that now; the mouse leaves the row as it is.
 
 ## 1.4.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Hero hover and focus effect.** On Home (desktop, rotating hero only), hovering or focusing the hero card gives it the same white glow as the posters and a slight lift, and opens the description from 2 to 4 lines. The text is anchored at the bottom, so it grows upward and nothing around the card moves. The lift is switched off for people who use reduced motion. New tunable: `--hero-lift` (set to `1` to turn it off).
@@ -145,15 +141,11 @@ Tested against AIOStreams nightly 2026.12.05.
 
 ## 1.3.1
 
-Tested against AIOStreams nightly 2026.12.05.
-
 ### Fixed
 - **Bigger gap under Continue watching.** A wide card's caption is hidden while the card is open but still took room, which the panel reserve then added to, so wide rows left about 50px more space under the description than poster rows. The caption box now collapses while the row is focused, so every row leaves the same gap.
 - **Bigger gap beside a slid-out card.** The neighbours of an open card were still nudged aside, on top of the card's own margin. They are no longer nudged, and the open card's margins are retuned (`--open-scale-room` `0.6rem` to `0.75rem`, `--open-gap-left` and `--open-gap-right` `0.5rem` to `0`), so the gap matches the normal one. Raise `--open-gap-left` / `--open-gap-right` for extra room for the glow.
 
 ## 1.3.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Netflix-style hover popup.** The popup that opens over a card when the pointer rests on it now has the picture on top with the logo at its bottom left, and a dark panel below with scores, year, length, a boxed age rating, genres, a two-line description and an inset resume bar. The panel grows a little on cards that have a resume bar, so the bar never touches the text. New tunables: `--preview-panel` (panel colour), `--preview-panel-height` and `--preview-bar-room`. Popups opened by keyboard focus are unchanged.
@@ -166,8 +158,6 @@ Tested against AIOStreams nightly 2026.12.05.
 - Card glow no longer drops to a faint glow when the pointer rests on a poster and it opens into a preview or slide-out card. It now keeps the full glow, matching keyboard focus.
 
 ## 1.2.0
-
-Tested against AIOStreams nightly 2026.12.05.
 
 ### Added
 - **Netflix-style top bar tabs.** When the navigation runs along the top and the app's "show tab names" setting is on, tabs show as text. The current page is a white pill with black text. Search stays an icon and moves to the front. Settings and Account keep their icons.
