@@ -2,6 +2,17 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.10.2
+
+### Changed
+- **Cheaper catalogue scrolling.** Removed the restyle triggers that made the browser re-style the page or a whole row while posters loaded and rows updated: the `:has(... .opacity-0)` title-trailer/backdrop rules, the `html:active` preview-hide rule and the `:has(:focus-visible)` selectors. They are replaced with direct state selectors (`data-open`, `data-previewed`, the player-page sibling) and plain `:focus-within`. In a large-row style test, artwork class updates dropped from ~40 ms to ~0.1 ms and adding a row from ~65 ms to ~3 ms per flush.
+- **Lighter hover transitions and Christmas extras.** Pointer hover on poster and wide cards keeps the glare, rise and full glow, but without the old shadow/outline transitions; the full glow also stays on keyboard focus, open cards and previews. Christmas star glints are now background layers on the existing glare instead of two extra clipped pseudo-elements per card, and desktop snow uses one composited layer.
+- **No page-wide Home query container.** The Home content wrapper is no longer `container-type: inline-size`, with the hero's height using viewport math instead. Failed poster fallbacks no longer force a full-document layout (~75 ms for ~7,000 elements in the theme, ~3 ms with default CSS).
+- **Tidier CSS, no visual change (about 19% smaller).** Long explanatory comments shortened to concise function notes (tunable docs kept), repeated selectors and values consolidated with nesting and shared custom properties, the Christmas star's `:has()` scoped to the hero's direct wrapper, redundant rules removed, and compositor hints added to the snow layers.
+
+### Fixed
+- **Resume bar on open cards and grid previews.** An open row card hides the poster's own resume bar so only the preview bar shows, and in grid mode the card behind a hover or keyboard preview hides its bar too. The keyboard/side preview's bar now sits below the card like the catalogue slide-out instead of inside its bottom edge.
+
 ## 1.10.1
 
 ### Added
