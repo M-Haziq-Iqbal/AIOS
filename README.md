@@ -4,18 +4,19 @@ Rounded hero banner, expandable row previews, red progress bars, and cleaner pla
 
 ## What It Does
 
-* **Hero & Home:** A rounded hero card with a side fade, larger titles and styled Play/Info buttons. Hover it for a glow, a slight lift and a longer description. As the window narrows, the card shrinks without cropping the picture. Home rows run to the window edge and show arrows on hover.
+* **Hero & Home:** A rounded hero card with a side fade, larger titles and styled Play/Info buttons; page headings like Discover, Favourites, Calendar and Settings are larger too. Hover it for a glow, a slight lift and a longer description. As the window narrows, the card shrinks without cropping the picture. Home rows run to the window edge and show arrows on hover, and a library row's small category label ("Shows", "Movies", "Collections") is a compact pill.
 * **Netflix-Style Top Bar:** Plain-text tabs with the current page as a soft pill. Search, Settings and the profile sit on the right. On a TV the profile moves to the left and the logo to the right.
 * **Cards & Previews:** Posters and wide cards glow on hover or focus. The hover popup is laid out like Netflix's (picture, logo, dark info panel), and focused row items open out to show details.
 * **Progress & Badges:** Thin red resume bars, dimmed watched artwork, a red heart on favourites, and no unwatched-count badges.
-* **Title Page:** On desktop and tablet, a title opens as a Netflix-style pop-up over the blurred page you came from.
+* **Title Page:** On desktop and tablet, a title opens as a Netflix-style pop-up over the dimmed page you came from. On a TV, the app's full title page stays, with the same buttons and focus styles; a collection's artwork fills the screen behind its title and rows.
   * The picture on top with the logo, tagline and buttons over it, then the facts, description, episodes, similar titles and cast.
   * Netflix-style buttons: a white Play box and round icon buttons, with the less-used ones behind a "..." button.
   * Trailers (**Settings > Browsing > Trailers**) play in the picture.
   * Close it with Back or Esc. In the desktop app, or the installed site, you can also click beside it.
   * Collections open in the same pop-up.
 * **Phone & Tablet:** The app has three layouts by window width. Tablet and phone get the same hero card, buttons and rows. On a phone the title page keeps the app's own layout, with the same button style.
-* **Discover & Player:** A cleaner Discover header, and a minimal video player with a small floating clock.
+* **Discover & Player:** A cleaner Discover header with a quiet pill for the result count, and a minimal video player with a small floating clock.
+* **Christmas Extras (temporary):** A candy-cane logo, a string of fairy lights across the top bar and the phone/tablet navigation (blinking in two alternating bulb groups on desktop/tablet, still on TV), a tiny Santa hat on the profile picture in every navigation layout (including the desktop sidebar), a warm gold card glow with a candlelit gold rim, halo and a faceted gold tree star perched on the hero's top-right corner, a champagne glare with tiny corner star glints on hovered posters, gold hover/focus accents on the Settings/Search icons and Play/Start over and round title-page buttons, a warm champagne current tab pill, candy-cane resume bars and light snowfall behind the page (two layers on desktop, one lighter layer on phones and tablets; no snow on TV; off with reduced motion). Everything lives in one marked `Christmas` section in the CSS; delete that section after the holidays to restore the normal theme.
 * **Easy Tweaking:** The main sizes (cards, side gaps, hero, title page pop-up, progress bar, spacing) are in a `Tunables` block at the top. Two optional extras are commented out: a Netflix `#141414` background with Netflix Sans, and a lighter block for slow TVs.
 
 ## How to Set Up

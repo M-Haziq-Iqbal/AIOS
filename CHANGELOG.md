@@ -2,10 +2,30 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.10.0
+
+### Added
+- Christmas extras (temporary, all in one marked `Christmas` section to delete after the holidays): the logo becomes a candy-cane and bauble picture (a hosted PNG shown at 32×32px, including the sidebar and rail logos), a small string of red, gold, green and white fairy lights runs along the top bar (including the pill and fade styles), the phone bottom bar and the touch side rail (blinking in two alternating bulb groups on desktop/tablet, still on TV), a tiny Santa hat sits on the profile picture in every navigation layout (desktop sidebar, top bar, phone bottom bar, side rails and corner menu), the existing card hover/focus glow is warm gold, the hero card has a warm gold rim and faint amber halo at rest (a single smaller halo on TV, so slow boxes stay smooth) that brighten to the gold glow on hover/focus, plus a faceted gold tree star perched on its top-right corner, hovered/focused posters get a warm champagne glare with two tiny corner star glints, the Settings/Search icons and the Play/Start over and round title-page buttons pick up the same gold hover/focus accent, the current top-bar tab pill is warm champagne instead of white, resume bars get candy-cane stripes, and gentle snow falls behind the page content (two layers on desktop; one slower, sparser layer of smaller flakes on phones and tablets; none on TV; off when reduced motion is on). Everything is CSS only and doesn't block clicks.
+
+### Changed
+- Catalogue row headings: the small category label next to a library name ("Shows", "Movies", "Collections", on Home rows and a collection's part rows) is now a compact uppercase pill with a soft border and tint, instead of loose muted text. It brightens with the row on hover/focus.
+- Discover: the result count beside the title ("10 titles") now uses the same quiet metadata pill as those catalogue labels, instead of a solid dark pill that looked like another filter button.
+- Christmas logo: the candy-cane picture is now inline as a `data:` URL instead of an external image host, so the Community site's CSS URL allowlist accepts the file.
+- Page headers on every page (Discover, Favourites, Calendar, Downloads, History, Live TV, Search, Settings) are a little bigger: 2.25rem on desktop/tablet and 2.5rem on TV (2rem on phones), with tighter line-height and letter-spacing; dropdown titles like "For You" grow with them and their chevron is slightly larger.
+- TV: the Netflix-style title page buttons (white Play box, round dark icon buttons, grey Trailer) now apply on a TV too, even without hover, and focused buttons use the theme's remote focus style (Play and Start over dim and grow; round buttons grow with a white ring).
+- TV: a collection's artwork now fills the whole screen behind its title and rows, instead of sitting in a right-aligned band that left the left side empty.
+- TV: the gap between an opened card's description and the next row's title is 1rem smaller (`--open-reserve-trim`).
+- Title page pop-up: the episode pictures in the List layout are bigger (14% of the panel's width instead of 11%; `--modal-episode-thumb`).
+- Desktop and TV cards: portrait posters are back near the app's default size with a small bump (`--poster-basis`: 12rem at 1024–1535px and 13rem from 1536px, instead of the 13.9rem formula), and Home's wide cards stay two posters wide, following that size (`--wide-card-basis`: 24rem and 26rem). TV now uses the same card sizes.
+- Tidier file with no change to how anything looks: the long repeated selectors of the title page pop-up and the Home hero rules are grouped with CSS nesting (about 6 KB smaller), the Home hero's width container is set on the hero's own parent instead of being tested against every element on Home, and old unused rules are gone (the first hover and focus "grow" rules, which later rules overrode, and the `--card-grow` setting that went with them).
+
+### Fixed
+- Discover: the poster grid no longer disappears after the Nightly header update. The theme now follows the app's new header (catalog picker in the title, controls in the filter bar, grid below) instead of rebuilding the old header, which needed the removed `discover-filters`, `catalog-picker`, `genre-picker` and `sort-picker` hooks. The old Discover layout, fixed "Discover" title and locale strings, and combobox dropdown rules are removed; the result count keeps its pill look and now shows the full text instead of being clipped.
+
 ## 1.9.1
 
 ### Changed
-- Poster cards are bigger on desktop (`--poster-basis` 16rem instead of 12rem). Wide cards keep their size (24rem), so two wide cards now take the width of three posters instead of four.
+- Poster cards on desktop are a little bigger: as wide as a wide card is tall (`--poster-basis` is worked out from `--wide-card-basis`, 24rem, which keeps its size; about 13.9rem instead of 12rem).
 - Collections now open in the same pop-up as movies and shows (desktop and tablet widths), with the same picture, buttons and rounded panel; before, they kept the full page. Their poster grid fits its columns to the panel (`--modal-card-min`, 10rem) instead of the app's window-width columns, which made the posters tiny in the panel.
 - Tablet Home hero card: the picture keeps its own shape and its left edge fades into the empty left side like on desktop (before, only the shade matched), and the card's height follows its width so the picture is not cropped.
 - Phone Home hero card: it starts below the status bar (the clock) and its height follows the screen: it takes what is left after the first row (title, wide card and resume bar) and the bottom bar, so every phone shows the resume bars.
