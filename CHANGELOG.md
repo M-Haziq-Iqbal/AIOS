@@ -2,6 +2,14 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.10.1
+
+### Added
+- Christmas pause screen: a warm candlelit tint, a string of red, gold, green and white fairy lights along the bottom edge (blinking on desktop/tablet, still on TV), a faceted gold star on a little candy-cane ribbon above the title, a soft warm glow on the logo/title, and a gentle layer of snow inside the pause screen above the dimmed picture (no snow on TV, off with reduced motion). All CSS only and layered around the app's pause text. Snow now stays out of full-screen playback and comes back over the frozen picture as soon as it is paused (including on phones and tablets, where it was hidden behind the video before).
+
+### Fixed
+- Hover popup: the facts line now wraps onto a second line when it is too wide for the popup (shows with more scores, longer age ratings, or narrow wide-card and episode popups), instead of clipping the boxed age rating at the right edge, and the row no longer clips the rating box's top border.
+
 ## 1.10.0
 
 ### Added

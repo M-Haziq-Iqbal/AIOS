@@ -567,12 +567,14 @@ html[data-tv] [data-ui='media-row']:is([data-row^='view:'], [data-row^='part:'])
   text-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
 }
 
-/* Facts on one line: scores first, then year and length, the age rating last in a box (Netflix's "16+" tag).
-   The dots between them are dropped; spacing does that job. */
+/* Facts: scores first, then year and length, the age rating last in a box (Netflix's "16+" tag).
+   They stay on one line when they fit; on narrow popups (or shows with more scores or a long rating) whole items wrap
+   instead of running past the right edge. The row does not clip its overflow: with overflow: hidden the rating box's
+   top border was shaved off on some displays, so wrapping does the job and the whole box shows on every line.
+   The dots between the facts are dropped; spacing does that job. */
 [data-ui='card-preview']:not(:has(> .h-full)) [data-ui='card-preview-meta'] {
-  flex-wrap: nowrap;
-  gap: 0 0.875rem;
-  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
   white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 600;
@@ -2926,11 +2928,12 @@ html:not([data-tv]) :is([data-ui='nav-item'], [data-ui='mobile-nav-item'], [data
   height: 0.6rem;
 }
 
-/* Gentle snowfall on the page background: behind cards, text, the top bar, dialogs and the player, so it never covers
-   them. Two repeating layers of small flakes drift down at different speeds on desktop. All the gradients of one layer
-   share one tile height, so sliding it down by that height loops without a seam. Phones and tablets get one slower,
-   sparser layer of smaller flakes to stay light on weaker chips and save battery. TV gets no snow at all, so a slow
-   TV box has nothing extra to animate while browsing. */
+/* Gentle snowfall on the page background: behind cards, text, the top bar and dialogs, so it never covers them.
+   It is hidden during full-screen playback and comes back over the frozen picture as soon as the video is paused
+   (see the rules after this block). Two repeating layers of small flakes drift down at different speeds on desktop.
+   All the gradients of one layer share one tile height, so sliding it down by that height loops without a seam.
+   Phones and tablets get one slower, sparser layer of smaller flakes to stay light on weaker chips and save battery.
+   TV gets no snow at all, so a slow TV box has nothing extra to animate while browsing. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-tv]) body::before,
   html:not([data-tv]) body::after {
@@ -3008,6 +3011,157 @@ html:not([data-tv]) :is([data-ui='nav-item'], [data-ui='mobile-nav-item'], [data
 @keyframes notflix-fairy-lights {
   from { opacity: 0.3; }
   to { opacity: 1; }
+}
+
+/* Snow during playback: hidden while a video plays full-screen, back as soon as it is paused. The app marks the open
+   player on <html> with .playing, and its controls carry data-paused while the picture is paused. On phones and tablets
+   the page's only visible snow layer is painted behind the picture, so both layers are lifted over the frozen frame
+   while paused; the player controls (z-index 10) and the pause screen stay above them. */
+html.playing:not(:has([data-ui='player-controls'][data-paused])) body::before,
+html.playing:not(:has([data-ui='player-controls'][data-paused])) body::after {
+  display: none;
+}
+html.playing:has([data-ui='player-controls'][data-paused]) body::before,
+html.playing:has([data-ui='player-controls'][data-paused]) body::after {
+  z-index: 9;
+}
+
+/* Christmas on the pause screen (shown while a video stays paused once the controls go idle): a warm candlelit tint,
+   a string of fairy lights along the bottom edge (clear of the idle clock in the top corner), a little snow inside the
+   screen (so phones see it over the picture too), and a faceted gold star on a candy-cane ribbon above the title.
+   Everything is layered around the app's pause text; nothing blocks clicks. TV keeps the lights, star and ribbon
+   still and gets no snow; reduced motion keeps them still too. */
+[data-ui='pause-screen'] {
+  background-image:
+    radial-gradient(70rem 46rem at 86% -8%, rgb(255 190 80 / 0.16), transparent 62%),
+    radial-gradient(52rem 36rem at 6% 108%, rgb(229 9 20 / 0.08), transparent 65%);
+}
+[data-ui='pause-screen']::before,
+[data-ui='pause-screen']::after {
+  content: '';
+  position: absolute;
+  inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  bottom: calc(0.4rem + env(safe-area-inset-bottom));
+  height: 0.9rem;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-ui='pause-screen']::after {
+  background:
+    radial-gradient(circle 0.34rem at 12.5% 50%, #fff 0 0.07rem, #ff6b70 0.075rem 0.14rem, rgb(255 60 70 / 0.8) 0.15rem 0.26rem, transparent 0.34rem) 0 0 / 7rem 100% repeat-x,
+    radial-gradient(circle 0.34rem at 12.5% 50%, #fff 0 0.07rem, #8ff09a 0.075rem 0.14rem, rgb(75 225 105 / 0.8) 0.15rem 0.26rem, transparent 0.34rem) 3.5rem 0 / 7rem 100% repeat-x,
+    linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.22)) 0 0.18rem / 100% 1px no-repeat;
+}
+[data-ui='pause-screen']::before {
+  background:
+    radial-gradient(circle 0.34rem at 12.5% 50%, #fff 0 0.07rem, #ffe08a 0.075rem 0.14rem, rgb(255 205 65 / 0.8) 0.15rem 0.26rem, transparent 0.34rem) 1.75rem 0 / 7rem 100% repeat-x,
+    radial-gradient(circle 0.34rem at 12.5% 50%, #fff 0 0.07rem, #f8fbff 0.075rem 0.14rem, rgb(220 238 255 / 0.8) 0.15rem 0.26rem, transparent 0.34rem) 5.25rem 0 / 7rem 100% repeat-x;
+}
+
+/* One gentle layer of snow inside the pause screen: above its dimming gradient, below the text. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tv]) [data-ui='pause-screen'] > div:first-child::before {
+    content: '';
+    position: absolute;
+    inset: -300px 0 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 22% 30%, rgb(255 255 255 / 0.85) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 72% 74%, rgb(255 255 255 / 0.7) 0 1px, transparent 2.2px);
+    background-size: 440px 230px, 620px 230px;
+    background-position: 20px 0, 170px 120px;
+    opacity: 0.6;
+    animation: notflix-snow-pause 46s linear infinite;
+  }
+}
+@keyframes notflix-snow-pause {
+  to { transform: translateY(230px); }
+}
+
+/* The pause screen's text column: a faceted gold star on the start of a candy-cane ribbon above the title. The star
+   sits inside the column's top padding, so it can never be cut off at the top on a short window. */
+[data-ui='pause-screen'] > div:last-child {
+  --xmas-pause-star: 1.9rem;
+  --xmas-pause-ribbon-h: 0.24rem;
+  --xmas-pause-heading-gap: 0.55rem;
+  padding-top: calc((var(--xmas-pause-star) - var(--xmas-pause-ribbon-h)) / 2);
+  z-index: 2;
+}
+[data-ui='pause-screen'] > div:last-child::before {
+  content: '';
+  display: block;
+  width: 3.25rem;
+  height: var(--xmas-pause-ribbon-h);
+  margin-inline-start: calc(var(--xmas-pause-star) + 0.45rem);
+  margin-bottom: calc((var(--xmas-pause-star) - var(--xmas-pause-ribbon-h)) / 2 + var(--xmas-pause-heading-gap));
+  border-radius: 9999px;
+  background: repeating-linear-gradient(135deg, #e50914 0 0.24rem, #fff 0.24rem 0.48rem);
+  box-shadow: 0 0 0.6rem rgb(255 80 70 / 0.25);
+  opacity: 0.95;
+}
+[data-ui='pause-screen'] > div:last-child::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: max(1.5rem, 8vw);
+  width: var(--xmas-pause-star);
+  height: var(--xmas-pause-star);
+  background:
+    radial-gradient(circle at 50% 44%, #fffce6 0 8%, rgb(255 241 172 / 0.92) 20%, rgb(255 210 85 / 0.35) 38%, transparent 58%),
+    linear-gradient(45deg, transparent 48%, rgb(255 250 205 / 0.5) 50%, transparent 52%),
+    linear-gradient(135deg, transparent 48%, rgb(255 250 205 / 0.4) 50%, transparent 52%),
+    linear-gradient(145deg, #ffe98f 0%, #ffd15c 32%, #f0a91d 62%, #b9780a 100%);
+  clip-path: polygon(50% 0%, 60% 34%, 97% 31%, 67% 55%, 81% 94%, 50% 72%, 19% 94%, 33% 55%, 3% 31%, 40% 34%);
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 0 0.45rem rgb(255 196 90 / 0.55));
+  pointer-events: none;
+}
+
+/* A little candlelit warmth on the pause screen's logo/title */
+[data-ui='pause-screen'] [data-ui='pause-logo'] {
+  filter: drop-shadow(0 0 1.1rem rgb(255 196 90 / 0.26));
+}
+[data-ui='pause-screen'] [data-ui='pause-title'] {
+  text-shadow: 0 0 1.6rem rgb(255 196 90 / 0.28);
+}
+
+@media (max-width: 639.98px) {
+  [data-ui='pause-screen'] > div:last-child {
+    --xmas-pause-star: 1.6rem;
+    --xmas-pause-ribbon-h: 0.2rem;
+    --xmas-pause-heading-gap: 0.5rem;
+  }
+  [data-ui='pause-screen'] > div:last-child::before {
+    width: 2.75rem;
+    background: repeating-linear-gradient(135deg, #e50914 0 0.2rem, #fff 0.2rem 0.4rem);
+  }
+}
+@media (min-width: 1024px) {
+  html[data-tv] [data-ui='pause-screen'] > div:last-child {
+    --xmas-pause-star: 2.2rem;
+    --xmas-pause-ribbon-h: 0.26rem;
+    --xmas-pause-heading-gap: 0.55rem;
+  }
+  html[data-tv] [data-ui='pause-screen'] > div:last-child::before {
+    width: 3.5rem;
+  }
+}
+
+/* The pause screen's lights blink like the top bar's on desktop/tablet; TV and reduced motion keep them still.
+   The animations pause while the pause screen is hidden, so nothing keeps repainting behind the controls. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tv]) [data-ui='pause-screen']::before,
+  html:not([data-tv]) [data-ui='pause-screen']::after {
+    animation: notflix-fairy-lights 2.4s ease-in-out infinite alternate;
+  }
+  html:not([data-tv]) [data-ui='pause-screen']::before {
+    animation-delay: -2.4s;
+  }
+  html:not([data-tv]) [data-ui='pause-screen']:not([data-visible])::before,
+  html:not([data-tv]) [data-ui='pause-screen']:not([data-visible])::after,
+  html:not([data-tv]) [data-ui='pause-screen']:not([data-visible]) > div:first-child::before {
+    animation-play-state: paused;
+  }
 }
 
 /* ── Versions ─────────────────────────────────────────────────────────── */
