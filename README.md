@@ -10,6 +10,7 @@ Rounded hero banner, expandable row previews, red progress bars, and cleaner pla
 * **Progress & Badges:** Thin red resume bars, dimmed watched artwork, a red heart on favourites, and no unwatched-count badges.
 * **Title Page:** On desktop and tablet, a title opens as a Netflix-style pop-up over the dimmed page you came from. On a TV, the app's full title page stays, with the same buttons and focus styles; a collection's artwork fills the screen behind its title and rows.
   * The picture on top with the logo, tagline and buttons over it, then the facts, description, episodes, similar titles and cast.
+  * In List layout, episodes are one column with dividers and the current one gets a soft translucent highlight that fits any page or artwork background.
   * Netflix-style buttons: a white Play box and round icon buttons, with the less-used ones behind a "..." button.
   * Trailers (**Settings > Browsing > Trailers**) play in the picture.
   * Close it with Back or Esc. In the desktop app, or the installed site, you can also click beside it.

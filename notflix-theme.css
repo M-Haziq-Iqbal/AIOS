@@ -59,6 +59,7 @@
   --modal-dim: 0.35;              /* Title page pop-up (desktop): brightness of the page behind (1 = not darkened, 0 = black) */
   --modal-card-min: 10rem; /* Title page pop-up: min collection poster width (wide cards 1.8x) */
   --modal-episode-thumb: 14cqw; /* Title page pop-up: episode picture width in List layout as share of panel (cqw) */
+  --episode-current-bg: rgb(255 255 255 / 0.12); /* Title page pop-up (List layout): background of the current episode's row; translucent so it tints the page/artwork background behind the panel (transparent = no highlight) */
   --modal-pad: 3rem;              /* Title page pop-up (desktop): space between the panel's sides and its contents */
   --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
   --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
@@ -1225,7 +1226,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 
     & [data-ui='section-title'], & [data-ui='media-row-title'] { font-size: 1.5rem; font-weight: 700; }
 
-    /* Episodes (List layout): one column with dividers; in-progress/highlighted row shaded */
+    /* Episodes (List layout): one column with dividers; current row uses a translucent tint so it fits artwork/colour backgrounds */
     & [data-ui='episode-list'] { grid-template-columns: minmax(0, 1fr); margin-inline: 0; row-gap: 0; }
     & [data-ui='episode-list-item'] {
       grid-template-columns: var(--modal-episode-thumb) minmax(0, 1fr);
@@ -1233,8 +1234,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
       align-content: center;
       padding: 1.25rem 1rem;
       border-radius: 0.25rem;
-      border-bottom: 1px solid #404040;
-      &:is([data-in-progress], [data-highlighted]) { background: #333; }
+      border-bottom: 1px solid rgb(255 255 255 / 0.14);
+      &:is([data-in-progress], [data-highlighted]) { background: var(--episode-current-bg); }
       & [data-ui='episode-image'] { border-radius: 0.25rem; align-self: center; }
       & [data-ui='episode-synopsis'] { -webkit-line-clamp: 3; line-clamp: 3; color: #d2d2d2; }
     }
@@ -1271,8 +1272,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     }
   }
 
-  /* Desktop app: keep floating window-controls set visible while bar is hidden */
-  html[data-nav='top'][data-window-buttons]:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='window-controls'] {
+  /* Desktop app: keep the floating window-controls set visible while the pop-up hides the bar, but not while the player draws its own set in the top bar (one set at a time) */
+  html[data-nav='top'][data-window-buttons]:not([data-tv]):not(.playing):not(:has([data-ui='player-window-buttons'], .player-window-buttons)):has([data-page='item']:not([inert]) [data-ui='item-page']) [data-ui='window-controls'] {
     display: flex !important;
   }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) {

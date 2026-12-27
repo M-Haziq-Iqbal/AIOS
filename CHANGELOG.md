@@ -2,6 +2,14 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.10.3
+
+### Changed
+- **Current episode highlight fits any background.** In the title page pop-up's List layout, the current episode's row was a fixed grey (`#333`), which looked out of place when the app's artwork or coloured background showed through the see-through panel. It is now a translucent white tint (`--episode-current-bg`, 12% white) that simply lightens whatever is behind it, so it reads as the same soft highlight on black, a solid colour or artwork. The row dividers are translucent white too instead of a fixed grey. Set `--episode-current-bg` to `transparent` to remove the highlight.
+
+### Fixed
+- **One set of desktop window buttons while playing.** When a video played over a title pop-up, the floating window buttons stayed on screen along with the player's own top-bar set, showing minimise/restore/close twice. The rule that keeps the floating set visible while the pop-up hides the top bar now leaves the player alone, so the player's top-bar set (next to the clock and mini-player button) is the only one shown while playing; the floating set stays hidden in full screen too. Dialogs and menus over the player still get their own window buttons from the app when needed.
+
 ## 1.10.2
 
 ### Changed
