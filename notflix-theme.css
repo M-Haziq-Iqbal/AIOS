@@ -1,90 +1,146 @@
 /* ==========================================================================
    AIOStreams web app: custom CSS, Netflix look.
    Install via Settings -> Theme -> CSS from the community or an address.
-   Sections: Tunables, Cards, Focus/glow, Rows/open cards, Hover popup,
-   Title page (+ pop-up), Player, Page headers, Favourites, Discover,
-   Home (desktop/tablet/phone/TV), Top bar, Christmas, Versions, Optional.
+   Sections: Typography, Tunables, Cards, Focus/glow, Rows/open cards,
+   Hover popup, Title page (+ pop-up), Player, Page headers, Favourites,
+   Discover, Home (desktop/tablet/phone/TV), Top bar, Christmas, Versions,
+   Optional.
    Notes: never nest :has() inside :has() (the rule is dropped); !important
    only where the app's own utilities would otherwise win. Full history and
    feature notes are in CHANGELOG.md / README.md.
    ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap');
+
+/* Figtree throughout the app; the app's bundled Inter stays as the fallback. */
+html body {
+  font-family: 'Figtree', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Supporting text one step larger: 12 -> 13px and 14 -> 15px, line heights unchanged.
+   :where() keeps this at utility specificity, so the theme's own later detail rules still win.
+   Responsive/mixed size utilities are skipped here and handled below, so breakpoints keep choosing the size. */
+.text-xs:not(:where([class*=':text-xs'], [class*=':text-sm'], [class*=':text-base'], [class*=':text-lg'], [class*=':text-xl'], [class*=':text-2xl'], [class*=':text-3xl'], [class*=':text-4xl'], [class~='text-sm'], [class~='text-base'], [class~='text-lg'], [class~='text-xl'], [class~='text-2xl'], [class~='text-3xl'])) {
+  font-size: 0.8125rem;
+}
+.text-sm:not(:where([class*=':text-xs'], [class*=':text-sm'], [class*=':text-base'], [class*=':text-lg'], [class*=':text-xl'], [class*=':text-2xl'], [class*=':text-3xl'], [class*=':text-4xl'], [class~='text-xs'], [class~='text-base'], [class~='text-lg'], [class~='text-xl'], [class~='text-2xl'], [class~='text-3xl'])) {
+  font-size: 0.9375rem;
+}
+/* The responsive steps in use: keep their xs/sm steps bumped and larger steps at the app's size. */
+.text-xs:where(.sm\:text-sm), .text-xs:where(.md\:text-sm) {
+  font-size: 0.8125rem;
+}
+.text-sm:where(.sm\:text-base), .text-sm:where(.lg\:text-base) {
+  font-size: 0.9375rem;
+}
+@media (min-width: 640px) {
+  .text-xs:where(.sm\:text-sm) { font-size: 0.9375rem; }
+  .text-sm:where(.sm\:text-base) { font-size: 1rem; }
+}
+@media (min-width: 768px) {
+  .text-xs:where(.md\:text-sm) { font-size: 0.9375rem; }
+}
+@media (min-width: 1024px) {
+  .text-sm:where(.lg\:text-base) { font-size: 1rem; }
+}
+
 /* ── Tunables ─────────────────────────────────────────────────────────── */
 
 :root {
+  --ui-u: 1px; /* Shared UI scale unit (1440p reference): 1px at 2560x1440; desktop (1024px+, non-TV) scales from there (0.75px at 1920x1080 and the floor for smaller windows, capped at 1.5px for 4K). TV and smaller layouts keep 1px */
   --control-height: 2.5rem;
   --grid-card-lift: 0.5rem;     /* Posters and wide cards (rows and grids): how far a keyboard-focused card rises instead of growing (0 = stays put) */
-  --badge-inset: 0.75rem;
-  --poster-basis: 12rem; /* Posters (rows): item width incl. 1rem gap (app 11.5rem at 1024-1535px, 12.5rem from 1536px) */
+  --badge-inset: calc(12 * var(--ui-u));
+  --poster-basis: calc(208 * var(--ui-u)); /* Posters (rows): item width incl. 1rem gap (208px at 1440p, 156px at 1080p) */
   --wide-card-basis: calc(var(--poster-basis) * 2); /* Wide cards (Home rows): twice --poster-basis = exactly two posters plus their gap */
   --progress-color: #e50914;    /* Resume bar: colour of the watched part (Netflix red) */
   --progress-inset: 20%;        /* Resume bar: space between the bar's ends and the card's sides (Netflix's bar is about 60% of the width) */
-  --progress-gap: 0.25rem;      /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.3rem */
-  --page-gutter: clamp(1.5rem, 1.5rem + (100vw - 1024px) * 0.0625, 4.5rem); /* Desktop top bar: page side gap (hero, rows and bar share it; app default 2.5rem) */
+  --progress-gap: calc(4 * var(--ui-u));      /* Resume bar: distance under the picture; the caption starts 0.5rem under it, so keep this below about 0.3rem */
+  --page-gutter: clamp(calc(24 * var(--ui-u)), calc(24 * var(--ui-u) + (100vw - 1024px) * 0.0625), calc(72 * var(--ui-u))); /* Desktop top bar: page side gap (hero, rows and bar share it; app default 2.5rem) */
   --hero-art-ratio: 1.85; /* Home desktop: hero artwork width/height (1.78 = uncropped 16:9; app default ~2.1) */
   --hero-card-scale: 2; /* Home desktop: hero card height = app hero height x this (fit cap wins on short windows) */
   --hero-text-share: 55%; /* Home desktop: max share of hero width for the text column (also capped at 48rem) */
   --hero-shade: 0.6; /* Home desktop: darkness of the fixed-width left text shade (0 = none, 1 = black) */
-  --hero-shade-width: 34rem; /* Home desktop: width of that text shade (the picture is only covered this far) */
-  --hero-fade: 30rem; /* Home desktop: blend length from empty left side into the picture (longer = softer) */
+  --hero-shade-width: calc(544 * var(--ui-u)); /* Home desktop: width of that text shade (the picture is only covered this far) */
+  --hero-fade: calc(480 * var(--ui-u)); /* Home desktop: blend length from empty left side into the picture (longer = softer) */
   --hero-edge: rgb(255 255 255 / 0.16); /* Home desktop: hairline around the hero card (transparent to remove) */
-  --hero-logo-height: 10.5rem;  /* Home (desktop): tallest the hero's title logo gets */
-  --hero-logo-width: 34rem;     /* Home (desktop): widest the hero's title logo gets (also capped at 80% of the card) */
+  --hero-logo-height: calc(168 * var(--ui-u));  /* Home (desktop): tallest the hero's title logo gets */
+  --hero-logo-width: calc(544 * var(--ui-u));     /* Home (desktop): widest the hero's title logo gets (also capped at 80% of the card) */
   --home-dim: 0.55; /* Home desktop: darkness of the soft halo around the hero card (0 = off, 1 = black) */
-  --home-dim-reach: 8rem;       /* Home (desktop): how far the dark halo around the hero card reaches */
-  --item-tagline-room: 1.5rem; /* Title page desktop: fixed tagline height so every title starts facts at the same height */
-  --item-logo-height: 9rem; /* Title page desktop: logo box height (logo fits bottom-left; text starts at same height) */
-  --item-logo-width: 30rem;     /* Title page (desktop): width of that box (also capped at 75% of the column) */
+  --home-dim-reach: calc(128 * var(--ui-u));       /* Home (desktop): how far the dark halo around the hero card reaches */
+  --item-tagline-room: calc(24 * var(--ui-u)); /* Title page desktop: fixed tagline height so every title starts facts at the same height */
+  --item-logo-height: calc(144 * var(--ui-u)); /* Title page desktop: logo box height (logo fits bottom-left; text starts at same height) */
+  --item-logo-width: calc(480 * var(--ui-u));     /* Title page (desktop): width of that box (also capped at 75% of the column) */
   --item-page-inset: 0rem; /* Title page desktop: inset from Home hero edges (0 = same width; trailer hole repeats it) */
   --item-text-shade: 0; /* Title page desktop: left picture shade strength (0 = off, 1 = black) */
   --item-card-height: 88vh; /* Title page desktop: picture card height (still and trailer; hole shape repeats it) */
   --hero-lift: 1.01;            /* Home (desktop): how much the hero card grows on hover or focus (1 = no lift) */
   --tv-hero-height: 71vh; /* TV: hero card height as share of screen (~70% on Netflix) */
   --window-buttons-room: 11rem; /* Desktop app: room the divider and window buttons take at the bar's right end (moves search; widen if search overlaps the cog) */
-  --hero-top-gap: 1rem;        /* Home (desktop): extra space between the top bar and the hero card */
-  --row-peek: calc(5.5rem + (var(--wide-card-basis) - 1rem) * 0.5625); /* Home desktop: room kept under the hero for the first row (title, wide card, bar; captions below fold) */
-  --home-card-radius: 0.625rem;  /* Home (desktop): corner radius of poster and wide cards */
-  --open-radius: 0.5rem;         /* Corner radius of a slid-out card; Home (desktop) swaps in --home-card-radius */
-  --open-panel-height: 7.25rem;   /* Room reserved under an opened card for its description panel */
-  --open-panel-offset: 0.5rem;    /* Gap between an opened poster and its description, so the glow shows */
+  --hero-top-gap: calc(16 * var(--ui-u));        /* Home (desktop): extra space between the top bar and the hero card */
+  --row-peek: calc(88 * var(--ui-u) + (var(--wide-card-basis) - 16 * var(--ui-u)) * 0.5625 + max(0px, calc(24px - 24 * var(--ui-u)))); /* Home desktop: room kept under the hero for the first row (title, wide card, bar; captions below fold). The last term adds a little reserve on scaled-down screens for app spacing that does not scale */
+  --home-card-radius: calc(10 * var(--ui-u));  /* Home (desktop): corner radius of poster and wide cards */
+  --open-radius: calc(8 * var(--ui-u));         /* Corner radius of a slid-out card; Home (desktop) swaps in --home-card-radius */
+  --open-panel-height: calc(116 * var(--ui-u));   /* Room reserved under an opened card for its description panel */
+  --open-panel-offset: calc(8 * var(--ui-u));    /* Gap between an opened poster and its description, so the glow shows */
   --open-shade: 0.35;             /* Slid-out card: strength of the dark shade over the bottom of the picture (1 = the app's own, 0 = none) */
-  --modal-width: 85rem; /* Title page pop-up desktop: panel width (narrows only when window side room runs out) */
+  --modal-width: calc(1360 * var(--ui-u)); /* Title page pop-up desktop: panel width (85rem at 1440p; narrower at 1080p, and narrows only when window side room runs out) */
   --modal-fade: 25%; /* Title page pop-up: share of picture bottom faded into page background (0% hard edge, 40% long) */
   --modal-bg-dim: 0.7; /* Title page pop-up: page background brightness behind panel (1 = app default, 0 = black; trailer unaffected) */
-  --modal-lift: 2.5rem; /* Title page pop-up: how far panel sits above the old position under the top bar */
-  --modal-gap-x: 1.5rem; /* Title page pop-up: free space each side before panel narrows */
-  --modal-bottom-gap: 2rem;       /* Title page pop-up (desktop): space under the panel's rounded bottom, when you have scrolled to the end */
+  --modal-lift: calc(40 * var(--ui-u)); /* Title page pop-up: how far panel sits above the old position under the top bar */
+  --modal-gap-x: calc(24 * var(--ui-u)); /* Title page pop-up: free space each side before panel narrows */
+  --modal-bottom-gap: calc(32 * var(--ui-u));       /* Title page pop-up (desktop): space under the panel's rounded bottom, when you have scrolled to the end */
   --modal-overview-lines: 4;      /* Title page pop-up (desktop): lines of the description shown before its "More" button */
   --modal-blur: 6px;              /* Title page pop-up (desktop): blur of the page behind (Netflix only darkens it: 0px) */
   --modal-dim: 0.35;              /* Title page pop-up (desktop): brightness of the page behind (1 = not darkened, 0 = black) */
-  --modal-card-min: 10rem; /* Title page pop-up: min collection poster width (wide cards 1.8x) */
+  --modal-card-min: calc(160 * var(--ui-u)); /* Title page pop-up: min collection poster width (wide cards 1.8x) */
   --modal-episode-thumb: 14cqw; /* Title page pop-up: episode picture width in List layout as share of panel (cqw) */
   --episode-current-bg: rgb(255 255 255 / 0.12); /* Title page pop-up (List layout): background of the current episode's row; translucent so it tints the page/artwork background behind the panel (transparent = no highlight) */
-  --modal-pad: 3rem;              /* Title page pop-up (desktop): space between the panel's sides and its contents */
+  --modal-pad: calc(48 * var(--ui-u));              /* Title page pop-up (desktop): space between the panel's sides and its contents */
   --open-gap-left: 0rem;          /* Extra room left of a slid-out card; 0 keeps the normal gap between cards, raise it for more room for the glow */
   --open-gap-right: 0rem;         /* Extra room right of a slid-out card */
   --open-reserve-trim: 0rem;      /* Room taken off what a row reserves under an opened card, so the next row's title sits closer; TV has its own value just below */
-  --open-next-gap: 1.25rem;       /* Home: gap between an opened card's description and the next row's title */
-  --open-logo-lift: 1.25rem;      /* How far the title logo sits higher on an opened poster */
+  --open-next-gap: calc(20 * var(--ui-u));       /* Home: gap between an opened card's description and the next row's title */
+  --open-logo-lift: calc(20 * var(--ui-u));      /* How far the title logo sits higher on an opened poster */
   --preview-panel: #181818;       /* Hover popup: colour of the info panel under the picture (Netflix's is about this) */
   --preview-shift: 0; /* Hover popup: panel-height share to lift popup by (0 = picture centred, panel below; 0.5 = popup centred) */
-  --preview-panel-height: 7.5rem; /* Hover popup: panel height for facts, genres/episode line and two-line description */
-  --preview-bar-room: 1.5rem; /* Hover popup: extra panel height on cards with a resume bar */
-  --preview-bar-bottom: 1.25rem;  /* Hover popup: gap between the resume bar and the bottom of the panel */
-  --preview-time-room: 5.5rem; /* Hover popup: room at bar right for time left (raise if long times get cut) */
-  --item-button-size: 2.5rem; /* Title page desktop: Play/Trailer height and round button diameter */
-  --item-button-radius: 0.25rem;  /* Title page (desktop): corner radius of Play and Trailer (Netflix's is 4px); 9999px for pills */
+  --preview-panel-height: calc(120 * var(--ui-u)); /* Hover popup: panel height for facts, genres/episode line and two-line description */
+  --preview-bar-room: calc(24 * var(--ui-u)); /* Hover popup: extra panel height on cards with a resume bar */
+  --preview-bar-bottom: calc(20 * var(--ui-u));  /* Hover popup: gap between the resume bar and the bottom of the panel */
+  --preview-time-room: calc(88 * var(--ui-u)); /* Hover popup: room at bar right for time left (raise if long times get cut) */
+  --item-button-size: calc(40 * var(--ui-u)); /* Title page desktop: Play/Trailer height and round button diameter */
+  --item-button-radius: calc(4 * var(--ui-u));  /* Title page (desktop): corner radius of Play and Trailer (Netflix's is 4px); 9999px for pills */
   --item-button-ring: rgb(255 255 255 / 0.5); /* Title page (desktop): outline of the round buttons; turns white on hover */
   --item-button-fill: rgb(42 42 42 / 0.6);    /* Title page (desktop): fill of the round buttons */
   --search-offset: 7.5rem; /* Top bar desktop: search right edge from bar right (before window buttons) */
   --tab-active-bg: rgb(255 255 255 / 0.2); /* Top bar: background of the current tab's pill; raise the last number for whiter, lower for subtler */
-  --row-bleed-start: 0.5625rem; /* First card padding left; clip edge lands this + 6px left of card, just inside the gap */
+  --row-bleed-start: calc(9 * var(--ui-u)); /* First card padding left; clip edge lands this + 6px left of card, just inside the gap */
+  --player-clock: always; /* Player clock: always (whenever the app's Show the time option is on), paused (hidden while playing, shown when paused), idle (only while the controls are hidden), never (theme hides it) */
+  --player-u: 1px; /* Player scale unit (1080p reference): 1px at 1920x1080; desktop (1024px+, non-TV) scales from there (1440p ≈ 1.33px, 4K capped at 2px). TV and smaller layouts keep 1px */
+  --player-control-size: calc(48 * var(--player-u)); /* Player button box on desktop; TV keeps the app's sizes */
+  --player-title-size: calc(18 * var(--player-u)); /* Player bottom-centre title font size (desktop) */
+  --player-title-width: calc(512 * var(--player-u)); /* Player bottom-centre title: max width on desktop (also capped to clear the tool groups) */
+  --player-time-size: calc(12 * var(--player-u)); /* Player time labels above the seek bar (non-TV) */
+  --player-bar-height: calc(3.5 * var(--player-u)); /* Player seek bar height at rest (grows by 1.5u on hover/focus) */
+  --player-preview-width: calc(224 * var(--player-u)); /* Player seek preview (hover/drag thumbnail + time) width on desktop; scales with the unit */
+  --player-side-gap: calc(12 * var(--player-u)); /* Player bottom bar side gap: seek bar and times from the window edge (desktop) */
+  --player-bottom-gap: calc(28 * var(--player-u)); /* Player bottom gap under the control row on desktop (the title centres on the same line) */
+  --player-bar-gap: calc(16 * var(--player-u)); /* Player gap between the seek bar and the control row (desktop) */
+  --player-control-gap: calc(6 * var(--player-u)); /* Player gap between control buttons (desktop) */
+  --player-top-edge: calc(10 * var(--player-u)); /* Player top bar edge padding: back arrow, clock and window buttons (desktop) */
+  --player-scrim: 0.05; /* Player bottom white scrim strength (0–0.2; 0 = off). Built from a pre-dithered PNG with baked noise so HDR displays don't band */
+  --player-contrast: 0.6; /* Player bottom dark contrast foot under the white scrim: invisible on dark video, darkens bright video behind the controls; 0 = white scrim only */
+  --player-secondary-opacity: 0.7; /* Player secondary icons (audio, chapters, versions): opacity at rest; 1 = same as the rest */
+  --player-icon-share: 0.62; /* Player desktop icon size as a share of its button size (app is ~0.56; TV keeps its own sizes) */
 }
 
-/* Desktop from 1536px (Tailwind's 2xl): the app's poster rows step up from 11.5rem to 12.5rem item width, so the theme's bump steps up too */
-@media (min-width: 1536px) {
-  :root {
-    --poster-basis: 13rem;
+/* Desktop (1024px+, non-TV): two viewport units, each with its own reference resolution, using the smaller of viewport width and height so 1440p and ultrawide grow evenly while narrow tall windows do not blow up.
+   --ui-u is the shared UI unit (1px at 2560x1440; other sections use the 1440p sizes as their baseline).
+   --player-u is the player unit (1px at 1920x1080; the player was tuned at that size). */
+@media (min-width: 1024px) {
+  html:not([data-tv]) {
+    --ui-u: clamp(0.75px, min(calc(100vh / 1440), calc(100vw / 2560)), 1.5px);
+    --player-u: clamp(0.8px, min(calc(100vh / 1080), calc(100vw / 1920)), 2px);
   }
 }
 
@@ -181,7 +237,7 @@ html[data-tv] [data-ui='item-actions'] :is([data-ui='item-action']:not([data-nam
 
 /* Resume bar: thin rounded red line on translucent track, shorter than the picture; page cards unclip picture so it can sit below */
 [data-ui='progress-bar'] {
-  height: 0.25rem;
+  height: max(3px, calc(4 * var(--ui-u)));
   background: rgb(255 255 255 / 0.3);
   border-radius: 9999px;
   overflow: hidden;
@@ -274,6 +330,11 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   transition: none;
 }
 
+/* Gap between a row's heading and its cards (app's mt-3), scaled with the shared unit */
+html:not([data-tv]) [data-ui='media-row'] .UI-Carousel__innerContent {
+  margin-top: calc(12 * var(--ui-u));
+}
+
 /* ── Rows and open cards ──────────────────────────────────────────────── */
 
 /* Row scroller: room on the left and above/below for the focus glow, kept inside the card gap */
@@ -298,7 +359,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.06);
   color: rgb(255 255 255 / 0.64);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.08em;
@@ -317,7 +378,7 @@ html[data-tv] [data-ui='media-row-item'] [data-focus-frame] {
   color: rgb(255 255 255 / 0.84);
 }
 html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part:']) [data-ui='media-row-title'] a > span.font-normal, [data-page='discover'] [data-ui='page-body'] [data-ui='discover-count']) {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 @media (min-width: 1024px) {
@@ -477,7 +538,7 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   background: var(--preview-panel);
   margin-top: calc(var(--preview-h) * var(--preview-shift) * -1);
 
-  /* If popup would run off the bottom, browser tries lifting it in 2.25rem steps; first fitting fallback wins */
+  /* If popup would run off the bottom, browser tries lifting it in 2.25rem steps (scaled with --ui-u); first fitting fallback wins */
   position-try-fallbacks: --preview-lift-1, --preview-lift-2, --preview-lift-3, --preview-lift-4, --preview-lift-5;
   position-try-options: --preview-lift-1, --preview-lift-2, --preview-lift-3, --preview-lift-4, --preview-lift-5; /* older Chromium */
 
@@ -492,7 +553,7 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
     left: 0;
     right: 0;
     height: var(--preview-h);
-    padding: 0.5rem 1rem 0;
+    padding: calc(8 * var(--ui-u)) calc(16 * var(--ui-u)) 0;
     opacity: 1;
   }
   /* Text block flows inside the panel; the logo/title lift out onto the picture */
@@ -503,24 +564,24 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   /* Soft darkening at the bottom of the picture only */
   & > div:first-child > div > div:nth-child(2) > div:first-child {
     inset: auto 0 100% 0;
-    height: 6rem;
+    height: calc(96 * var(--ui-u));
     background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent);
   }
 
   /* Logo (or title) at the bottom left of the picture */
   & :is([data-ui='card-preview-logo'], [data-ui='card-preview-title']) {
     position: absolute;
-    inset-inline-start: 1rem;
-    bottom: calc(100% + 1rem);
+    inset-inline-start: calc(16 * var(--ui-u));
+    bottom: calc(100% + 16 * var(--ui-u));
     max-width: 55%;
   }
   & [data-ui='card-preview-logo'] {
-    max-height: 4.5rem;
+    max-height: calc(72 * var(--ui-u));
     filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
   }
   & [data-ui='card-preview-title'] {
-    font-size: 1.5rem;
-    line-height: 1.75rem;
+    font-size: max(18px, calc(24 * var(--ui-u)));
+    line-height: calc(28 * var(--ui-u));
     font-weight: 800;
     letter-spacing: -0.01em;
     text-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
@@ -529,37 +590,37 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   /* Facts: score, year/length, boxed rating; whole items wrap on narrow popups. No overflow clip (it shaved the rating border); dots dropped */
   & [data-ui='card-preview-meta'] {
     flex-wrap: wrap;
-    gap: 0.25rem 0.875rem;
+    gap: calc(4 * var(--ui-u)) calc(14 * var(--ui-u));
     white-space: nowrap;
-    font-size: 0.875rem;
+    font-size: max(13px, calc(15 * var(--ui-u)));
     font-weight: 600;
     color: rgb(255 255 255 / 0.75);
 
     & [data-ui='meta-separator'] { display: none; }
     & [data-name='score'] { order: -1; color: #fff; font-weight: 700; }
     & [data-name='rating'] {
-      padding: 0 0.375rem;
+      padding: 0 calc(6 * var(--ui-u));
       border: 1px solid rgb(255 255 255 / 0.5);
-      border-radius: 2px;
-      font-size: 0.75rem;
-      line-height: 1.25rem;
+      border-radius: calc(2 * var(--ui-u));
+      font-size: max(11px, calc(13 * var(--ui-u)));
+      line-height: calc(20 * var(--ui-u));
       color: #fff;
     }
   }
 
   & [data-ui='card-preview-episode'] {
-    font-size: 0.875rem;
+    font-size: max(13px, calc(15 * var(--ui-u)));
     color: rgb(255 255 255 / 0.75);
   }
   & [data-ui='card-preview-genres'] {
-    font-size: 0.875rem;
+    font-size: max(13px, calc(15 * var(--ui-u)));
     font-weight: 500;
     color: #fff;
   }
 
   /* Short description cut to 2 lines (1 line + lower --preview-panel-height by 1rem; display:none to hide) */
   & [data-ui='card-preview-overview'] {
-    font-size: 0.8125rem;
+    font-size: max(12px, calc(14 * var(--ui-u)));
     color: rgb(255 255 255 / 0.7);
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -567,7 +628,7 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
 
   /* Resume bar inset in the panel, leaving room for the time left at the right */
   & [data-ui='progress-bar'] {
-    inset-inline: 1rem calc(1rem + var(--preview-time-room));
+    inset-inline: calc(16 * var(--ui-u)) calc(16 * var(--ui-u) + var(--preview-time-room));
     top: auto;
     bottom: var(--preview-bar-bottom);
     border-radius: 9999px;
@@ -577,22 +638,22 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   /* With a resume bar, time-left moves from facts to bar's right end (plain length stays in facts without a bar) */
   &:has([data-ui='progress-bar']) [data-ui='card-preview-meta'] [data-name='length'] {
     position: absolute;
-    inset-inline-end: 1rem;
+    inset-inline-end: calc(16 * var(--ui-u));
     /* Centred on the 0.25rem bar: line-height 1.25rem -> bottom edge sits 0.5rem below the bar's */
-    bottom: calc(var(--preview-bar-bottom) - 0.5rem);
-    width: calc(var(--preview-time-room) - 0.75rem);
+    bottom: calc(var(--preview-bar-bottom) - 8 * var(--ui-u));
+    width: calc(var(--preview-time-room) - 12 * var(--ui-u));
     text-align: end;
-    font-size: 0.8125rem;
+    font-size: max(12px, calc(14 * var(--ui-u)));
     font-weight: 500;
-    line-height: 1.25rem;
+    line-height: calc(20 * var(--ui-u));
     color: rgb(255 255 255 / 0.7);
   }
 }
-@position-try --preview-lift-1 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 2.25rem); }
-@position-try --preview-lift-2 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 4.5rem); }
-@position-try --preview-lift-3 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 6.75rem); }
-@position-try --preview-lift-4 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 9rem); }
-@position-try --preview-lift-5 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 11.25rem); }
+@position-try --preview-lift-1 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 36 * var(--ui-u)); }
+@position-try --preview-lift-2 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 72 * var(--ui-u)); }
+@position-try --preview-lift-3 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 108 * var(--ui-u)); }
+@position-try --preview-lift-4 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 144 * var(--ui-u)); }
+@position-try --preview-lift-5 { margin-top: calc(var(--preview-h) * var(--preview-shift) * -1 - 180 * var(--ui-u)); }
 
 /* ── Item page ────────────────────────────────────────────────────────── */
 
@@ -657,12 +718,12 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
 /* Title page buttons (all layouts): white Play, dark round icon discs with translucent ring, grey Trailer */
 @media all {
   [data-ui='item-actions'] {
-    column-gap: 0.5rem;
+    column-gap: calc(8 * var(--ui-u));
   }
   [data-ui='item-actions'] [data-ui='item-action'][data-name='play'] {
     height: var(--item-button-size);
-    padding-inline: 1.25rem;
-    font-size: 1rem;
+    padding-inline: calc(20 * var(--ui-u));
+    font-size: max(14px, calc(16 * var(--ui-u)));
     font-weight: 700;
     border-radius: var(--item-button-radius);
     background: #fff;
@@ -686,11 +747,12 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   }
   [data-ui='item-actions'] [data-ui='item-action'][data-name='trailer'] {
     height: var(--item-button-size);
-    padding-inline: 1rem;
+    padding-inline: calc(16 * var(--ui-u));
     border: 0;
     border-radius: var(--item-button-radius);
     background: rgb(109 109 110 / 0.7);
     color: #fff;
+    font-size: max(13px, calc(15 * var(--ui-u)));
     font-weight: 600;
   }
   [data-ui='item-actions'] [data-ui='item-action'][data-name='trailer']:hover {
@@ -710,8 +772,8 @@ html[data-tv] :is([data-ui='media-row']:is([data-row^='view:'], [data-row^='part
   [data-ui='item-actions'] [data-ui='item-action'][data-name='rating'][data-active] {
     width: auto;
     min-width: var(--item-button-size);
-    padding-inline: 1rem;
-    gap: 0.375rem;
+    padding-inline: calc(16 * var(--ui-u));
+    gap: calc(6 * var(--ui-u));
   }
   [data-ui='item-actions'] [data-ui='item-action']:not([data-name='play'], [data-name='trailer'], [data-name='restart']):not([data-active]) {
     color: #fff;
@@ -1009,7 +1071,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 @media (min-width: 640px) {
   html[data-nav='top']:not([data-tv]) { --modal-fade-mask: linear-gradient(to bottom, #000 calc(100% - var(--modal-fade)), rgb(0 0 0 / 0.972) calc(100% - var(--modal-fade) * 0.90), rgb(0 0 0 / 0.896) calc(100% - var(--modal-fade) * 0.80), rgb(0 0 0 / 0.784) calc(100% - var(--modal-fade) * 0.70), rgb(0 0 0 / 0.648) calc(100% - var(--modal-fade) * 0.60), rgb(0 0 0 / 0.500) calc(100% - var(--modal-fade) * 0.50), rgb(0 0 0 / 0.352) calc(100% - var(--modal-fade) * 0.40), rgb(0 0 0 / 0.216) calc(100% - var(--modal-fade) * 0.30), rgb(0 0 0 / 0.104) calc(100% - var(--modal-fade) * 0.20), rgb(0 0 0 / 0.028) calc(100% - var(--modal-fade) * 0.10), transparent 100%); }
 
-  html[data-nav='top']:not([data-tv]) { --modal-top-gap: calc(0.5rem - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]) { --modal-top-gap: calc(8 * var(--ui-u) - var(--modal-lift)); }
   /* from the bottom of the top bar; negative = raised into it */
 
   /* The page you came from */
@@ -1147,8 +1209,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     & > [data-ui='item-body'] {
       display: flex;
       flex-direction: column;
-      gap: 2.5rem;
-      padding: 0 var(--modal-pad) 3rem !important;
+      gap: calc(40 * var(--ui-u));
+      padding: 0 var(--modal-pad) calc(48 * var(--ui-u)) !important;
       & > * { min-width: 0; margin: 0 !important; order: 3; }
       & > [data-ui='item-header'] { order: 0; }
       & > [data-name='episodes'] { order: 1; }
@@ -1156,13 +1218,21 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
       & > [data-name='details'] { order: 4; }
     }
 
+    /* Scale the app's own text utilities with the panel, so the pop-up's contents keep their proportions on large screens (--ui-u stays 1px on tablet/phone) */
+    & :is(.text-xs) { font-size: max(11px, calc(13 * var(--ui-u))); }
+    & :is(.text-sm) { font-size: max(13px, calc(15 * var(--ui-u))); }
+    & :is(.text-base) { font-size: max(14px, calc(16 * var(--ui-u))); }
+    & :is(.text-lg) { font-size: max(15px, calc(18 * var(--ui-u))); }
+    & :is(.text-xl) { font-size: max(17px, calc(20 * var(--ui-u))); }
+    & :is(.text-2xl) { font-size: max(20px, calc(24 * var(--ui-u))); }
+
     /* Panel header: logo + buttons over picture, text below in two columns; heading box dissolved into grid */
     & [data-ui='item-header'] {
       display: block;
       & > div {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        column-gap: 2rem;
+        column-gap: calc(32 * var(--ui-u));
         align-content: start;
         max-width: none;
       }
@@ -1171,49 +1241,49 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
       & :is([data-ui='item-logo'], [data-ui='item-title']) {
         grid-area: 1 / 1 / 2 / -1;
         justify-self: start;
-        margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size)) !important;
+        margin-top: calc(50.25cqw - var(--item-logo-height) - 20 * var(--ui-u) - var(--item-button-size)) !important;
       }
       & [data-ui='item-title'] { display: flex; align-items: flex-end; min-height: var(--item-logo-height); }
       & [data-ui='item-actions'] {
         grid-area: 2 / 1 / 3 / -1;
         width: 100%;
-        margin-top: 1.25rem !important;
-        margin-bottom: calc(6cqw + 0.5rem) !important;
+        margin-top: calc(20 * var(--ui-u)) !important;
+        margin-bottom: calc(6cqw + 8 * var(--ui-u)) !important;
       }
       & [data-ui='item-tagline'] {
         grid-area: 2 / 1 / 3 / -1;
         align-self: start;
         height: var(--item-tagline-room);
-        margin-top: 0.25rem !important;
+        margin-top: calc(4 * var(--ui-u)) !important;
         line-height: var(--item-tagline-room);
         white-space: nowrap;
         font-style: italic;
-        font-size: 1rem;
+        font-size: max(13px, calc(16 * var(--ui-u)));
         color: rgb(255 255 255 / 0.85);
         text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
       }
       /* With a tagline the logo moves up and the buttons down by its room, so buttons stay put */
       &:has([data-ui='item-tagline']) :is([data-ui='item-logo'], [data-ui='item-title']) {
-        margin-top: calc(50.25cqw - var(--item-logo-height) - 1.25rem - var(--item-button-size) - var(--item-tagline-room)) !important;
+        margin-top: calc(50.25cqw - var(--item-logo-height) - 20 * var(--ui-u) - var(--item-button-size) - var(--item-tagline-room)) !important;
       }
       &:has([data-ui='item-tagline']) [data-ui='item-actions'] {
-        margin-top: calc(1.25rem + var(--item-tagline-room)) !important;
+        margin-top: calc(20 * var(--ui-u) + var(--item-tagline-room)) !important;
       }
       & [data-ui='item-meta'] {
         grid-row: 3;
-        gap: 0.25rem 0.75rem;
-        margin-bottom: 0.5rem !important;
-        font-size: 1rem;
+        gap: calc(4 * var(--ui-u)) calc(12 * var(--ui-u));
+        margin-bottom: calc(8 * var(--ui-u)) !important;
+        font-size: max(14px, calc(17 * var(--ui-u)));
         color: rgb(255 255 255 / 0.75);
         text-shadow: none;
       }
-      & [data-ui='item-next-airing'] { grid-row: 5; margin-bottom: 0.75rem !important; }
-      & [data-ui='overview'] { grid-row: 7; padding-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; text-shadow: none; }
+      & [data-ui='item-next-airing'] { grid-row: 5; margin-bottom: calc(12 * var(--ui-u)) !important; }
+      & [data-ui='overview'] { grid-row: 7; padding-top: calc(12 * var(--ui-u)); font-size: max(14px, calc(17 * var(--ui-u))); line-height: 1.6; text-shadow: none; }
       & [data-ui='item-genres'] {
         grid-column: 1;
         grid-row: 4;
-        margin-top: 0.5rem !important;
-        margin-bottom: 0.25rem !important;
+        margin-top: calc(8 * var(--ui-u)) !important;
+        margin-bottom: calc(4 * var(--ui-u)) !important;
       }
     }
     & [data-ui='item-heading'] { display: contents; }
@@ -1224,19 +1294,19 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     & [data-ui='item-meta'] [data-ui='meta-separator'] { display: none; }
     & [data-ui='overview'] > p { max-height: calc(var(--modal-overview-lines) * 1lh); }
 
-    & [data-ui='section-title'], & [data-ui='media-row-title'] { font-size: 1.5rem; font-weight: 700; }
+    & [data-ui='section-title'], & [data-ui='media-row-title'] { font-size: max(19px, calc(24 * var(--ui-u))); font-weight: 700; }
 
     /* Episodes (List layout): one column with dividers; current row uses a translucent tint so it fits artwork/colour backgrounds */
     & [data-ui='episode-list'] { grid-template-columns: minmax(0, 1fr); margin-inline: 0; row-gap: 0; }
     & [data-ui='episode-list-item'] {
       grid-template-columns: var(--modal-episode-thumb) minmax(0, 1fr);
-      column-gap: 1rem;
+      column-gap: calc(16 * var(--ui-u));
       align-content: center;
-      padding: 1.25rem 1rem;
-      border-radius: 0.25rem;
+      padding: calc(20 * var(--ui-u)) calc(16 * var(--ui-u));
+      border-radius: calc(4 * var(--ui-u));
       border-bottom: 1px solid rgb(255 255 255 / 0.14);
       &:is([data-in-progress], [data-highlighted]) { background: var(--episode-current-bg); }
-      & [data-ui='episode-image'] { border-radius: 0.25rem; align-self: center; }
+      & [data-ui='episode-image'] { border-radius: calc(4 * var(--ui-u)); align-self: center; }
       & [data-ui='episode-synopsis'] { -webkit-line-clamp: 3; line-clamp: 3; color: #d2d2d2; }
     }
 
@@ -1249,7 +1319,7 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     /* Rows (similar, cast, episodes in Row layout) clip at the panel's edges */
     & [data-ui='media-row'] :is([data-nav-self-scroll], .UI-Carousel__content) {
       margin-inline-start: calc(var(--modal-pad) * -1) !important;
-      padding-inline-start: calc(var(--modal-pad) - 0.375rem) !important;
+      padding-inline-start: calc(var(--modal-pad) - 6 * var(--ui-u)) !important;
     }
     & [data-ui='media-row'] .lg\:-me-10 { margin-inline-end: calc(var(--modal-pad) * -1) !important; }
   }
@@ -1262,8 +1332,12 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     /* Click beside panel = invisible app Back button stretched into two fixed strips; rest of top bar hidden */
     & [data-ui='top-tabs']:has([data-ui='top-history']) {
       visibility: hidden;
+      position: absolute; /* the bar stays at the page top so the close X sits on the panel corner and scrolls away with it (the click-beside strips are fixed to the viewport) */
       filter: none;
       transform: none !important;
+      translate: none !important; /* Tailwind v4 slides the bar with the individual translate property; neutralise it so position is predictable */
+      scale: none !important;
+      rotate: none !important;
       will-change: auto;
     }
     & [data-ui='top-tabs']:has([data-ui='top-history']) * {
@@ -1280,15 +1354,30 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] {
       --modal-side: calc((100% - min(var(--modal-width), 100% - var(--modal-gap-x) * 2)) / 2); /* space beside the panel */
       visibility: visible;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 0;
+      position: absolute; /* anchored to the panel's top-right corner (via the page-top bar) and scrolls with it */
+      top: calc(var(--top-bar, 4.875rem) + var(--modal-top-gap) + 16 * var(--ui-u));
+      left: auto;
+      inset-inline-end: calc(var(--modal-side) + 16 * var(--ui-u));
+      width: calc(40 * var(--ui-u));
+      height: calc(40 * var(--ui-u));
       padding: 0;
       border: 0;
-      background: none;
-      opacity: 0; /* the button itself is not shown: only the areas beside the panel are */
+      border-radius: 9999px;
+      background: rgb(0 0 0 / 0.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / calc(18 * var(--ui-u)) calc(18 * var(--ui-u)) no-repeat;
+      opacity: 1; /* the button itself is now the visible close X; ::before/::after stay as click-beside strips */
+      z-index: 5;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back'] > * {
+      display: none; /* hide the app's back arrow; our X shows through the background */
+    }
+    & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']:hover {
+      background-color: rgb(0 0 0 / 0.75);
+    }
+    & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
     & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::before, & [data-ui='top-tabs']:has([data-ui='top-history']) [data-ui='top-history'] [data-name='back']::after {
       content: '';
@@ -1312,10 +1401,10 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   }
 
   /* Title page trailer: plays in picture area; its top distance depends on top-bar style */
-  html[data-nav='top']:not([data-tv]) { --modal-top: calc(6rem - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]) { --modal-top: calc(96 * var(--ui-u) - var(--modal-lift)); }
   /* Fade */
-  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) { --modal-top: calc(5.5rem + 1px - var(--modal-lift)); }
-  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='pill']) { --modal-top: calc(6.25rem + 2px - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='bar']) { --modal-top: calc(88 * var(--ui-u) + 1px - var(--modal-lift)); }
+  html[data-nav='top']:not([data-tv]):has([data-ui='top-tabs'][data-style='pill']) { --modal-top: calc(100 * var(--ui-u) + 2px - var(--modal-lift)); }
   html[data-nav='top']:not([data-tv]):has([data-page='item']:not([inert]) [data-ui='item-page']) {
     & [data-ui='item-trailer'] {
       --modal-w: min(var(--modal-width), 100% - var(--modal-gap-x) * 2);
@@ -1359,26 +1448,31 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
       height: 56.25cqw;
       align-items: flex-start;
       justify-content: space-between;
-      padding: 1rem 1rem 0 var(--modal-pad) !important;
+      padding: calc(16 * var(--ui-u)) calc(16 * var(--ui-u)) 0 var(--modal-pad) !important;
       text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
     }
     & [data-ui='item-trailer-hint'] > div:not([data-name='playing']) {
       display: none; /* the app's empty spacer, which centres its button */
     }
+    /* Fullscreen trailer control: compact round button in the top-right header row, just left of the close X (gap 12u) */
     & [data-ui='item-trailer-hint'] > button {
-      flex-direction: row;
-      align-items: center;
+      position: absolute;
+      top: calc(16 * var(--ui-u));
+      bottom: auto;
+      inset-inline-end: calc(68 * var(--ui-u)); /* 16u X inset + 40u X + 12u gap */
       flex: none;
-      height: 2.25rem;
-      padding: 0 1rem 0 2.5rem;
+      width: calc(40 * var(--ui-u));
+      height: calc(40 * var(--ui-u));
+      padding: 0;
       border: 2px solid var(--item-button-ring);
       border-radius: 9999px;
-      color: #fff;
+      color: transparent;
+      font-size: 0;
+      line-height: 0;
       white-space: nowrap;
-      /* A "full screen" corners icon instead of the app's arrow */
-      background: var(--item-button-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E") left 0.75rem center / 1rem no-repeat;
-      font-size: 0.8125rem;
-      font-weight: 600;
+      overflow: hidden;
+      /* A "full screen" corners icon instead of the app's arrow/text; the X owns the top-right corner */
+      background: var(--item-button-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E") center / calc(16 * var(--ui-u)) calc(16 * var(--ui-u)) no-repeat;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     & [data-ui='item-trailer-hint'] > button:hover {
@@ -1388,7 +1482,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
     & [data-ui='item-trailer-hint'] > button:disabled {
       pointer-events: none;
     }
-    & [data-ui='item-trailer-hint'] svg {
+    & [data-ui='item-trailer-hint'] svg,
+    & [data-ui='item-trailer-hint'] > button > * {
       display: none;
     }
   }
@@ -1396,51 +1491,354 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 
 /* ── Player ───────────────────────────────────────────────────────────── */
 
-/* Hidden player buttons */
+/* Loading cover: the progress bar is hidden and the title logo breathes (expands and shrinks) while the stream starts */
+[data-ui='player-cover'] [data-ui='player-cover-bar'] {
+  display: none;
+}
+@keyframes notflix-cover-pulse {
+  0%, 100% { scale: 0.96; }
+  50% { scale: 1.06; }
+}
+[data-ui='player-cover'] :is([data-ui='player-cover-logo'], [data-ui='player-cover-title']) {
+  animation: notflix-cover-pulse 2.4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: scale;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui='player-cover'] :is([data-ui='player-cover-logo'], [data-ui='player-cover-title']) {
+    animation: none;
+  }
+}
+
+/* Hidden player buttons (Fit and Statistics stay out; Watch Together lives on the title page) */
 :is([data-ui='player-button'], [data-ui='player-middle-button']):is(
   [data-name='fit'],
   [data-name='statistics'],
-  [data-name='back'],
-  [data-name='forward']
+  [data-name='party']
 ) {
   display: none !important;
 }
 
-/* Button order in the control bar */
+/* Top chrome: back arrow and clock over the picture, no top gradient; raised above the bottom bar so the fixed title stays above its gradient */
+[data-ui='player-controls'] [data-ui='player-top-bar'] {
+  z-index: 2;
+  background: none;
+  padding-bottom: 0;
+}
+[data-ui='player-controls'] [data-ui='player-top-bar'] > [data-ui='player-button'],
+[data-ui='player-controls'] [data-ui='player-top-bar'] [data-ui='player-top-end'] > [data-ui='player-button'],
+[data-ui='player-controls'] [data-ui='player-top-bar'] [data-ui='player-window-buttons'] button {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.95)) drop-shadow(0 1px 6px rgb(0 0 0 / 0.7));
+}
+[data-ui='player-controls'] [data-ui='player-top-bar'] [data-ui='player-clock'] {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.95), 0 1px 6px rgb(0 0 0 / 0.75);
+}
+/* Clock stays visible by default but reads as a quiet floating detail, not bar chrome */
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-clock'] {
+  font-size: calc(13 * var(--player-u));
+  font-weight: 500;
+  opacity: 0.78;
+}
+/* White bottom scrim behind the controls (Netflix style, visible over black too); --player-scrim = 0 turns it off.
+   The fade is a pre-dithered 64x160 PNG (white, alpha ramp with per-pixel noise baked in) instead of a live CSS gradient:
+   the texture is scaled to the bar height and tiled across the width, and its opacity maps --player-scrim (0..0.2).
+   At the default 0.05 the baked noise lands at about +-1/255 per pixel, which hides the 1-level steps that HDR displays
+   would otherwise turn into visible lines. The bottom bar's z-index forms the stacking context that keeps ::before
+   above its own background but below its children. */
+[data-ui='player-controls'] [data-ui='player-bottom-bar'] {
+  z-index: 0;
+  /* Dark contrast foot: hidden on dark video, darkens bright video behind the controls and times. The white PNG scrim sits above it in ::before. */
+  background-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / var(--player-contrast)) 0%,
+    rgb(0 0 0 / calc(var(--player-contrast) * 0.85)) 30%,
+    rgb(0 0 0 / calc(var(--player-contrast) * 0.68)) 55%,
+    rgb(0 0 0 / calc(var(--player-contrast) * 0.4)) 80%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+[data-ui='player-controls'] [data-ui='player-bottom-bar'] [data-ui='player-button'] {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)) drop-shadow(0 1px 5px rgb(0 0 0 / 0.55));
+}
+[data-ui='player-controls'] [data-ui='player-bottom-bar']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: min(1, calc(var(--player-scrim) / 0.2));
+  background: url("data:image/png;base64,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") bottom / auto 100% repeat-x;
+}
+
+/* Title at bottom-centre, level with the control row (desktop only; smaller windows and TV keep the app's top-left title) */
+@media (min-width: 1024px) {
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-title'] {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--player-bottom-gap) + env(safe-area-inset-bottom) + var(--control) / 2);
+    transform: translate(-50%, 50%);
+    max-width: min(var(--player-title-width), calc(100vw - 852 * var(--player-u)));
+    text-align: center;
+    pointer-events: none;
+    z-index: 1;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.95), 0 2px 8px rgb(0 0 0 / 0.7);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-title'] > [data-name='detail'] {
+    color: rgb(255 255 255 / 0.72);
+  }
+}
+
+/* Clock tunable: the app's "Show the time" option still decides whether the clock exists at all */
+@container style(--player-clock: paused) {
+  [data-ui='player-controls']:not([data-paused]) [data-ui='player-clock'] {
+    display: none;
+  }
+}
+@container style(--player-clock: idle) {
+  [data-ui='player-controls'][data-visible] [data-ui='player-clock'] {
+    display: none;
+  }
+}
+@container style(--player-clock: never) {
+  [data-ui='player-controls'] [data-ui='player-clock'] {
+    display: none;
+  }
+}
+
+/* Desktop layout: sizes and spacing scale with --player-u; TV, phones and windows under 1024px keep the app's sizes */
+@media (min-width: 1024px) {
+  html:not([data-tv]) [data-ui='player-controls'] {
+    --control: var(--player-control-size);
+    --icon: calc(var(--control) * var(--player-icon-share));
+    --title: var(--player-title-size);
+  }
+
+  /* Top bar: closer to the corners, smaller back arrow, tighter clock/window cluster */
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-top-bar'] {
+    padding-top: calc(var(--player-top-edge) + env(safe-area-inset-top));
+    padding-inline: max(var(--player-top-edge), env(safe-area-inset-left)) max(var(--player-top-edge), env(safe-area-inset-right));
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-top-bar'] > [data-ui='player-button'] {
+    font-size: calc(var(--icon) * 0.8);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-top-bar'] [data-ui='player-top-end'] {
+    gap: calc(8 * var(--player-u));
+  }
+
+  /* Bottom bar: raised off the bottom edge, edge-to-edge control row, white scrim height scaled with the bar */
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-bottom-bar'] {
+    padding-top: calc(8 * var(--player-u));
+    padding-bottom: calc(var(--player-bottom-gap) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--player-side-gap), env(safe-area-inset-left)) max(var(--player-side-gap), env(safe-area-inset-right));
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-bottom-bar'] > div:last-child {
+    margin-inline: calc(-1 * var(--player-side-gap));
+    gap: var(--player-control-gap);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-bottom-bar'] > div:last-child > div:has(> [data-ui='player-button'][data-name='fullscreen']),
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-bottom-bar'] > div:last-child > div:has(> [data-ui='player-button'][data-name='play']) {
+    gap: var(--player-control-gap);
+  }
+
+  /* Seek bar: taller hit area and a gap before the control row; scrubber dot scales with the unit */
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-bottom-bar'] [data-ui='seek-bar'] {
+    height: calc(20 * var(--player-u));
+    margin-bottom: var(--player-bar-gap);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar-thumb'] {
+    width: calc(12 * var(--player-u));
+    height: calc(12 * var(--player-u));
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar']:is(:hover, :focus-visible) [data-ui='seek-bar-thumb'] {
+    width: calc(14 * var(--player-u));
+    height: calc(14 * var(--player-u));
+  }
+
+  /* Skip Intro / Skip Credits sits above the scaled bottom bar (bottom padding + control row + bar gap + seek bar + time row + 16u gap), not over the time/progress row */
+  html:not([data-tv]) [data-ui='player-controls'][data-visible] [data-ui='skip-segment'] {
+    inset-inline-end: max(calc(32 * var(--player-u)), env(safe-area-inset-right)) !important;
+    bottom: calc(var(--player-bottom-gap) + var(--control) + var(--player-bar-gap) + 61 * var(--player-u) + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Seek preview (hover/drag thumbnail and time label): a bit larger than the app's 192px default, and scaled with the unit */
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar-tooltip'] {
+    bottom: calc(100% + 4 * var(--player-u));
+    gap: calc(6 * var(--player-u));
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar-tooltip']:has(> [data-ui='seek-bar-thumbnail']) {
+    width: var(--player-preview-width);
+    --half: calc(var(--player-preview-width) / 2);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar-tooltip'] > span {
+    font-size: calc(13 * var(--player-u));
+    line-height: 1.25;
+    padding: calc(4 * var(--player-u)) calc(8 * var(--player-u));
+    border-radius: calc(6 * var(--player-u));
+  }
+  html:not([data-tv]) [data-ui='player-controls'] [data-ui='seek-bar-thumbnail'] {
+    border-radius: calc(6 * var(--player-u));
+  }
+}
+
+/* White player icons; solid play/pause (the skip arrows stay as the app's plain circular arrows, with no overlaid number) */
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-button'] {
+  color: #fff;
+}
+[data-ui='player-controls'] :is([data-ui='player-button'], [data-ui='player-middle-button'])[data-name='play'] svg {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Control bar order at rest: subtitles first (the most used tool). On hover devices the block below moves the
+   secondary tools (audio, chapters, versions) to the left of subtitles while collapsed; TV, touch and other
+   non-hover layouts show everything in this order, with full screen still last. */
 [data-ui='player-button'][data-name='subtitles'] {
   order: 1;
 }
 
-[data-ui='player-button'][data-name='audio'] {
+[data-ui='player-button'][data-name='episodes'] {
   order: 2;
 }
 
-[data-ui='player-button'][data-name='chapters'] {
+[data-ui='player-button'][data-name='speed'] {
   order: 3;
 }
 
-[data-ui='player-button'][data-name='versions'] {
+[data-ui='player-button'][data-name='picture-in-picture'] {
   order: 4;
 }
 
-[data-ui='player-button'][data-name='episodes'] {
+[data-ui='player-button'][data-name='audio'] {
   order: 5;
 }
 
-[data-ui='player-button'][data-name='speed'] {
+[data-ui='player-button'][data-name='chapters'] {
   order: 6;
 }
 
-[data-ui='player-button'][data-name='party'] {
+[data-ui='player-button'][data-name='versions'] {
   order: 7;
 }
 
-[data-ui='player-button'][data-name='picture-in-picture'] {
+[data-ui='player-button'][data-name='fullscreen'] {
   order: 8;
 }
 
-[data-ui='player-button'][data-name='fullscreen'] {
-  order: 9;
+/* Secondary tools sit a little quieter until hovered or focused */
+[data-ui='player-button']:is([data-name='audio'], [data-name='chapters'], [data-name='versions']) {
+  opacity: var(--player-secondary-opacity);
+}
+[data-ui='player-button']:is([data-name='audio'], [data-name='chapters'], [data-name='versions']):is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Mouse-driven desktop: collapse the quieter tools so the resting right cluster shows subtitles first
+   (subtitles, episodes, speed, PiP, full screen). The secondary tools (audio, chapters, versions) slide out to the
+   left of subtitles while the tool cluster (or anything in it, including subtitles) is hovered or keyboard-focused:
+   the pointer stays inside the cluster as it crosses subtitles on the way to the hidden tools, so they remain open.
+   Previous/next episode do the same in the left group. Hidden tools stay in the tab order and screen readers still
+   see them. Touch and TV keep every button visible in the resting order above. */
+@media (hover: hover) {
+  /* Order while collapsed: the secondary group sits left of subtitles, so expanding it never shifts the visible tools */
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='audio'] {
+    order: 1;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='chapters'] {
+    order: 2;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='versions'] {
+    order: 3;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='subtitles'] {
+    order: 4;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='episodes'] {
+    order: 5;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='speed'] {
+    order: 6;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='picture-in-picture'] {
+    order: 7;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='fullscreen'] {
+    order: 8;
+  }
+
+  html:not([data-tv]) [data-ui='player-bottom-bar'] div:has(> [data-ui='player-button'][data-name='fullscreen']) {
+    & > [data-ui='player-button']:is([data-name='audio'], [data-name='chapters'], [data-name='versions']) {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: width 180ms ease, opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    &:is(:hover, :focus-within) > [data-ui='player-button']:is([data-name='audio'], [data-name='chapters'], [data-name='versions']) {
+      width: var(--control);
+      opacity: var(--player-secondary-opacity);
+      pointer-events: auto;
+    }
+    &:is(:hover, :focus-within) > [data-ui='player-button']:is([data-name='audio'], [data-name='chapters'], [data-name='versions']):is(:hover, :focus-visible) {
+      opacity: 1;
+    }
+  }
+
+  html:not([data-tv]) [data-ui='player-bottom-bar'] div:has(> [data-ui='player-button'][data-name='play']) {
+    & > [data-ui='player-button']:is([data-name='previous'], [data-name='next']) {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: width 180ms ease, opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    &:is(:hover, :focus-within) > [data-ui='player-button']:is([data-name='previous'], [data-name='next']) {
+      width: var(--control);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+/* Seek bar: thinner track, accent scrubber dot */
+[data-ui='player-controls'] [data-ui='seek-bar-track'] {
+  height: var(--player-bar-height);
+}
+[data-ui='player-controls'] [data-ui='seek-bar']:is(:hover, :focus-visible) [data-ui='seek-bar-track'] {
+  height: calc(var(--player-bar-height) + 1.5 * var(--player-u));
+}
+[data-ui='player-controls'] [data-ui='seek-bar-progress'] {
+  background: var(--progress-color);
+}
+[data-ui='player-controls'] [data-ui='seek-bar-thumb'] {
+  background: var(--progress-color);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+}
+[data-ui='player-controls'][data-visible] [data-ui='seek-bar-thumb'] {
+  opacity: 1;
+}
+
+/* Time labels: smaller and quieter above the bar (TV keeps the app's larger sizes) */
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-info'] {
+  padding-bottom: calc(6 * var(--player-u));
+}
+html:not([data-tv]) [data-ui='player-controls'] :is([data-ui='player-time'], [data-ui='player-ends']) {
+  font-size: var(--player-time-size);
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.95), 0 1px 6px rgb(0 0 0 / 0.7);
+}
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-time'] {
+  color: rgb(255 255 255 / 0.8);
+}
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-time']:hover {
+  color: #fff;
+}
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-time'] > span {
+  color: rgb(255 255 255 / 0.4);
+}
+html:not([data-tv]) [data-ui='player-controls'] [data-ui='player-ends'] {
+  color: rgb(255 255 255 / 0.45);
 }
 
 /* Idle player: hide everything except a small clock in the top corner */
@@ -1456,17 +1854,17 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
 }
 [data-ui='player-controls']:not([data-visible]) [data-ui='player-clock'] {
   position: fixed;
-  top: calc(0.75rem + env(safe-area-inset-top));
-  inset-inline-end: calc(1rem + env(safe-area-inset-right));
+  top: calc(12 * var(--player-u) + env(safe-area-inset-top));
+  inset-inline-end: calc(16 * var(--player-u) + env(safe-area-inset-right));
   opacity: 0.8;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.95), 0 1px 6px rgb(0 0 0 / 0.75);
 }
 
 /* ── Page headers (Discover, Favourites, Calendar and other pages) ───── */
 
 /* Page headings larger than app's 1.875rem, with tighter line-height/spacing; title pickers inherit */
 [data-ui='page-title'] {
-  font-size: 2.25rem;
+  font-size: calc(36 * var(--ui-u));
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -1475,8 +1873,8 @@ html[data-tv] [data-ui='item-action'][data-name='play-on'] {
   line-height: inherit;
 }
 [data-ui='page-title'] [data-ui='title-picker'] svg {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: calc(28 * var(--ui-u));
+  height: calc(28 * var(--ui-u));
 }
 html[data-tv] [data-ui='page-title'] {
   font-size: 2.5rem;
@@ -1588,7 +1986,7 @@ html[data-tv] [data-ui='page-title'] {
 
     /* Soft halo behind card: bounded shadow outside card follows rounded corners; card itself is unchanged */
     --hero-dim-shadow: 0 0 var(--home-dim-reach) calc(var(--home-dim-reach) / 3) rgb(0 0 0 / var(--home-dim));
-    --hero-card-h: max(24rem, min(calc(var(--hero-height, 30rem) * var(--hero-card-scale)), calc(100vh - 5.5rem - var(--hero-top-gap) - var(--row-peek))));
+    --hero-card-h: max(calc(384 * var(--ui-u)), min(calc(var(--hero-height, calc(480 * var(--ui-u))) * var(--hero-card-scale)), calc(100vh - var(--top-bar, 5.5rem) - var(--hero-top-gap) - var(--row-peek))));
   }
 
   /* Rotating hero only (no data-follow); Follow modes keep app hero. Viewport math instead of a page-wide query container */
@@ -1598,8 +1996,8 @@ html[data-tv] [data-ui='page-title'] {
     width: auto !important;
 
     /* Height capped by --hero-card-h and picture ratio so narrow windows never crop; 20rem keeps text room */
-    height: min(var(--hero-card-h), max(20rem, calc((100vw - var(--page-gutter) * 2 - env(safe-area-inset-left)) / var(--hero-art-ratio)))) !important;
-    border-radius: 1.5rem;
+    height: min(var(--hero-card-h), max(calc(320 * var(--ui-u)), calc((100vw - var(--page-gutter) * 2 - env(safe-area-inset-left)) / var(--hero-art-ratio)))) !important;
+    border-radius: calc(24 * var(--ui-u));
 
     /* 5 shadow layers incl. transparent glow placeholders so transitions fade layer-for-layer */
     box-shadow: 0 0 0 1px var(--hero-edge), 0 0 0 0 transparent, 0 0 0 0 transparent, 0 24px 48px -12px rgb(0 0 0 / 0.8), var(--hero-dim-shadow);
@@ -1607,9 +2005,13 @@ html[data-tv] [data-ui='page-title'] {
 
   /* Rows positioned above hero's dim halo (shadow paints behind them) */
   [data-page='home'] [data-ui='hero'] ~ [data-ui='home-rows'] {
-    margin-top: 1.5rem;
+    margin-top: calc(24 * var(--ui-u));
     position: relative;
     z-index: 1;
+  }
+  /* The rotating-hero rows' own top padding (app pt-2 = 8px) scales too */
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) ~ [data-ui='home-rows'] {
+    padding-top: calc(8 * var(--ui-u)) !important;
   }
 
   /* Artwork box sized from card height (app scales 2.6x hero height, cropping taller cards) */
@@ -1623,15 +2025,15 @@ html[data-tv] [data-ui='page-title'] {
     mask-image: var(--hero-mask);
   }
   [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
-    max-width: min(48rem, var(--hero-text-share)) !important;
+    max-width: min(calc(768 * var(--ui-u)), var(--hero-text-share)) !important;
     inset-inline-start: 0 !important;
-    padding-inline-start: 2.5rem !important;
-    padding-bottom: 2.5rem !important;
+    padding-inline-start: calc(40 * var(--ui-u)) !important;
+    padding-bottom: calc(40 * var(--ui-u)) !important;
   }
   [data-page='home'] [data-ui='hero-dots'] {
-    inset-inline-end: 1.5rem !important;
-    bottom: 1.5rem !important;
-    padding: 0.5rem 0.75rem;
+    inset-inline-end: calc(24 * var(--ui-u)) !important;
+    bottom: calc(24 * var(--ui-u)) !important;
+    padding: calc(8 * var(--ui-u)) calc(12 * var(--ui-u));
     border-radius: 9999px;
     background: rgb(0 0 0 / 0.5);
   }
@@ -1656,7 +2058,7 @@ html[data-tv] [data-ui='page-title'] {
 
   /* Tighter rows, and a tighter gap between an opened card's description and the next row's title */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :not([hidden]) ~ :not([hidden]) {
-    margin-top: 2rem !important;
+    margin-top: calc(32 * var(--ui-u)) !important;
   }
   html:not([data-tv]) [data-ui='hero']:not([data-follow]) ~ [data-ui='home-rows'] > :has([data-ui='media-row-item'][data-open]) + :not([hidden]) {
     margin-top: var(--open-next-gap) !important;
@@ -1665,7 +2067,8 @@ html[data-tv] [data-ui='page-title'] {
   /* Row titles: bolder, slightly larger, soft white that brightens when the row is hovered */
   html:not([data-tv]) [data-page='home'] {
     & [data-ui='media-row-title'] {
-      font-size: 1.375rem;
+      font-size: max(17px, calc(22 * var(--ui-u)));
+      line-height: max(21px, calc(28 * var(--ui-u)));
       font-weight: 700;
       letter-spacing: -0.01em;
       color: rgb(247 247 247);
@@ -1695,13 +2098,13 @@ html[data-tv] [data-ui='page-title'] {
 
   /* Hero text: heavier title, readable overview in a narrow column */
   [data-ui='hero-title'] {
-    max-width: 40rem;
+    max-width: calc(640 * var(--ui-u));
     font-weight: 800;
     text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
   }
   [data-ui='hero-logo'] {
-    max-height: 9rem !important;
-    max-width: min(30rem, 75%) !important;
+    max-height: calc(144 * var(--ui-u)) !important;
+    max-width: min(calc(480 * var(--ui-u)), 75%) !important;
   }
 
   /* Logo fixed box, bottom-left; facts/description/buttons start at same height on every title */
@@ -1719,16 +2122,16 @@ html[data-tv] [data-ui='page-title'] {
     max-width: min(var(--hero-logo-width), 80%) !important;
   }
   [data-ui='hero-overview'] {
-    max-width: 48rem;
+    max-width: calc(768 * var(--ui-u));
     -webkit-line-clamp: 4;
     line-clamp: 4;
-    font-size: 1.1875rem;
+    font-size: max(15px, calc(19 * var(--ui-u)));
     font-weight: 600;
     color: #fff !important; /* !important: the app's own text colour utility is dimmer and would win */
     text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
   }
   [data-ui='hero-meta'] {
-    font-size: 1rem;
+    font-size: max(14px, calc(17 * var(--ui-u)));
     font-weight: 600;
     color: rgb(255 255 255 / 0.78);
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
@@ -1736,9 +2139,9 @@ html[data-tv] [data-ui='page-title'] {
 
   /* Hero and title-page buttons: Play solid white, More info translucent grey */
   :is([data-ui='hero-action'], [data-ui='item-action'][data-name='play']) {
-    height: 3rem;
-    padding-inline: 1.75rem;
-    font-size: 1.125rem;
+    height: calc(48 * var(--ui-u));
+    padding-inline: calc(28 * var(--ui-u));
+    font-size: max(14px, calc(18 * var(--ui-u)));
     font-weight: 600;
     border-radius: 9999px;
   }
@@ -1767,7 +2170,7 @@ html[data-tv] [data-ui='page-title'] {
   }
   /* More room between the description and the buttons */
   [data-ui='hero-actions'] {
-    margin-top: 1.5rem !important;
+    margin-top: calc(24 * var(--ui-u)) !important;
   }
 
   [data-page='home'] [data-ui='hero']:not([data-follow]) {
@@ -2142,7 +2545,7 @@ html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data
       text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
     }
     & [data-ui='hero-meta'] {
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       font-weight: 600;
       color: rgb(255 255 255 / 0.78);
       text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
@@ -2932,14 +3335,11 @@ html.playing:has([data-ui='player-controls'][data-paused]) body::before {
 
 /* ── Optional ─────────────────────────────────────────────────────────── */
 
-/* Netflix background and font. Check the colour format first: if --background is stored
+/* Netflix background. Check the colour format first: if --background is stored
    as space-separated channels in your build, use "20 20 20" instead of #141414.
 
 html.dark {
   --background: #141414;
-}
-html:not([data-tv]) body {
-  font-family: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 */
 
