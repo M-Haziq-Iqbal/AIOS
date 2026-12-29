@@ -2,6 +2,11 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.12.1
+
+### Fixed
+- **Slide-out preview trailer background (desktop app).** While a trailer played in a slid-out row card (or the Home hero, or the mini player), the theme's fixed title-page hole mask replaced the app's own video hole on the page background, leaving almost the whole page black. It now leaves the app's per-spot hole alone; only the title page pop-up trailer gets the theme's cut-out.
+
 ## 1.12.0
 
 ### Added
