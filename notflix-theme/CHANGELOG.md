@@ -2,6 +2,18 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.12.2
+
+### Fixed
+- **TV title page trailer and backdrop gradients.** While a title trailer plays on TV, the app's soft fade no longer overlays the artwork wash over the video in two half-screen wedges; the trailer fills the screen cleanly behind the app's own dark text gradients. The still backdrop's side shade also keeps the app's gradient on TV instead of resolving a desktop-only theme variable.
+- **TV top bar hides while a title trailer plays.** On a TV title page, the top bar fades out while the inline trailer plays and returns when it stops/leaves or when focus is inside the bar, giving the trailer the full screen. The "Playing" / "Press Up for playback controls" hint moves up with it into the freed space and now disappears immediately when the trailer stops (e.g. scrolling down) instead of lingering for a split second over the returning bar.
+- **Rate season button on the title page pop-up.** A row's glow room above and below the cards makes its boxes extend past the row over the next line, so the row could swallow clicks on the season summary (especially while the seasons row was hovered or focused). Those empty areas now let pointer events through to the content underneath, so Rate season (and anything else under a row edge) is clickable.
+- **Player text and window buttons on bright scenes.** The clock, elapsed/remaining time, Ends at label, title detail and icon shadows now use brighter white text and wider dark halos, and the player's window control buttons are white with a stronger drop shadow, so they stay readable over bright video.
+- **Favorites page poster badges.** The red heart badge is hidden on the Favorites page, where every card is already a favorite; it stays on other pages so favorites remain easy to spot.
+- **Title pop-up cut-out at resized windows.** The cut-out in the dimmed page above the pop-up now uses the top bar's actual height plus the scaled gap, so it stays aligned with the pop-up when `--ui-u` changes with the window size instead of leaving a solid strip of page background above the panel.
+- **Playlists and Watch together in the profile menu.** Both entries stay hidden from the top bar (desktop and TV) and always shown in the profile picture menu. They measure as 0 width in the app's fit calculation, so later tabs like Downloads stay in the bar when there is space and drop into the menu only when there isn't.
+- **Profile menu always opens.** With the two hidden tabs no longer taking boxes once counted, the app always has a hidden page to trigger the profile menu, even when every other page fits in the top bar.
+
 ## 1.12.1
 
 ### Fixed
