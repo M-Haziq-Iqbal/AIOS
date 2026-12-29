@@ -2,6 +2,17 @@
 
 All notable changes to the Notflix Theme for AIOStreams.
 
+## 1.12.0
+
+### Added
+- **New Year theme.** `notflix-theme.css` gains a marked `New Year` section before `Versions`: a gold 2027 clock logo, champagne and ice-blue accents, a sparkle-firework navigation garland, a star-badged profile picture with a small confetti pop on hover/focus, falling confetti, and a midnight-toned pause screen. `--holiday-theme` defaults to `new-year`; set it to `off` in your own Custom CSS to hide the section without editing the stylesheet.
+
+### Changed
+- **Base loading and pause glows.** The loading-cover pulse now includes a soft halo, and the pause-screen title logo/text gets a matching halo. Both use normal white by default (`--cover-glow`, `--pause-glow`) and holiday themes only recolour them.
+
+### Removed
+- **Christmas section from the main theme.** The temporary marked Christmas section is gone; the `New Year` section takes its place for the season.
+
 ## 1.11.0
 
 ### Added
